@@ -100,12 +100,14 @@ const wallOff=()=>SEAMS>1&&DIR()!=="h"&&S.lay==="walldiff"?1:0;
 const perWall=()=>SEAMS>1&&DIR()!=="h"&&S.lay!=="single";
 function imgFor(k,w,n){const A=act(),L=Math.floor(k/n),j=k%n,pos=j+1,off=wallOff()*w;
  return pos>=n?A[permAt(L+1,n)[off%n]]:A[permAt(L,n)[(pos+off)%n]]}
+/* acetate: a second picture on a clear sheet, laid over the strip. Another image from the pool, plus a palette colour if the sheet is coloured. */
+function aceOf(R,im){const A=act(),r=R(),c=PAL[Math.floor(R()*PAL.length)];if(!A.length)return null;let j=Math.floor(r*A.length);if(A.length>1&&A[j]===im)j=(j+1)%A.length;return{im:A[j],col:c}}
 function mkBand(R,horiz,p0,p1,wall,im){
  const w=perWall()?wall:0,fr=perWall()?[wall*W/SEAMS,0,W/SEAMS,H]:[0,0,W,H];
  const r1=R(),r2=R(),ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6),n2=PAL.length;let ch=PAL[ci%n2],cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch];
  const dc=S.duo||pr*100<S.duoR,rn=R();
  const ht=S.ht||r1*100<S.hp,sz=(S.ht?S.htSize:S.hpSize)*(1+S.hv/100*(2*r2-1));
- const cm=S.cam?{d:R(),gx:R(),gy:R()}:null,ac=S.aceP>0&&R()*100<S.aceP?PAL[Math.floor(R()*PAL.length)]:null;
+ const cm=S.cam?{d:R(),gx:R(),gy:R()}:null,ac=S.aceP>0&&R()*100<S.aceP?aceOf(R,im):null;
  return{horiz,p0,p1,wall,im,fr,cm,ac,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
 function stepBands(k,n){
  const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=DIR()==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
@@ -172,7 +174,10 @@ function paintBand(b){
  else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
  if(cm)camLight(g,b,bw,bh,cm);
  if(pc)pcMark(g,bw,bh,ox,oy);
- if(b.ac){g.globalCompositeOperation="multiply";g.globalAlpha=S.aceD/100;g.fillStyle=b.ac;g.fillRect(0,0,bw,bh);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
+ if(b.ac&&b.ac.im&&b.ac.im.im){const o=mk(bw,bh),og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,bw,bh);if(HASF)og.filter="grayscale(1) brightness(1.25) contrast(1.6)";
+  drawCover(og,b.ac.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);og.filter="none";
+  if(S.aceTint){og.globalCompositeOperation="multiply";og.fillStyle=b.ac.col;og.fillRect(0,0,bw,bh)}
+  g.globalCompositeOperation="multiply";g.globalAlpha=S.aceD/100;g.drawImage(o,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
  if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
  if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
