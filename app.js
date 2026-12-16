@@ -186,10 +186,19 @@ function renderList(){const l=$("fsList"),c=$("fsCount");if(!l)return;l.innerHTM
  mine.forEach(it=>{const d=document.createElement("div");d.className="th"+(it.on?"":" off");d.title=it.name;const im=new Image();im.src=it.thumb;im.alt="";const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Remove");x.onclick=e=>{e.stopPropagation();removeItem(it)};d.append(im,x);d.onclick=()=>toggleItem(it);l.append(d)});
  const demo=items.filter(x=>x.demo).length;
  c.textContent=mine.length?`${act().length} of ${mine.length} on. Click a picture to switch it off or on.`:demo?`Showing ${demo} of Spot's demo images until you add your own.`:"No images yet. Drop some on the page."}
-function renderLooks(){const el=$("fsLooks");if(!el)return;el.innerHTML="";const L=looks();
- Object.keys(L).forEach(nm=>{const b=document.createElement("button");b.type="button";b.className="cp-chip";b.title="Load this look";b.textContent=nm;const x=document.createElement("span");x.textContent="×";x.title="Delete";x.style.opacity=".6";x.onclick=e=>{e.stopPropagation();const q=looks();delete q[nm];setLooks(q);renderLooks()};b.append(x);
-  b.onclick=()=>{Object.assign(S,DEF,L[nm],Object.fromEntries(DISPLAY.map(k=>[k,S[k]])));FS.save();panel.sync();changed()};el.append(b)});
- if(!Object.keys(L).length){const p=document.createElement("p");p.className="cp-note";p.textContent="No saved looks yet.";el.append(p)}}
+let curLook="";
+function renderLooks(){const el=$("fsLooks");if(!el)return;el.innerHTML="";const L=looks(),names=Object.keys(L);
+ const ib=(t,p,fn)=>{const b=document.createElement("button");b.type="button";b.className="fs-ib";b.title=t;b.setAttribute("aria-label",t);b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';b.onclick=fn;return b};
+ const wrap=document.createElement("div");wrap.className="fs-scenes";
+ names.forEach(nm=>{const r=document.createElement("div");r.className="fs-scene";
+  const g=document.createElement("button");g.type="button";g.className="fs-go";g.title="Load this look";g.setAttribute("aria-pressed",nm===curLook);const sp=document.createElement("span");sp.textContent=nm;g.append(sp);
+  g.onclick=()=>{curLook=nm;Object.assign(S,DEF,L[nm],Object.fromEntries(DISPLAY.map(k=>[k,S[k]])));FS.save();panel.sync();changed();renderLooks()};
+  const rp=ib("Replace with the current look",'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',()=>{const q=looks();q[nm]=FS.lookOf();setLooks(q);curLook=nm;renderLooks()});
+  const rn=ib("Rename look",'<path d="M4 20h4L19 9l-4-4L4 16z"/>',()=>{const n=prompt("Rename look",nm);if(!n||!n.trim()||n.trim()===nm)return;const q=looks(),k=n.trim().slice(0,40);const o={};Object.keys(q).forEach(x=>{o[x===nm?k:x]=q[x]});setLooks(o);if(curLook===nm)curLook=k;renderLooks()});
+  const d=ib("Delete look",'<path d="M6 6l12 12M18 6L6 18"/>',()=>{const q=looks();delete q[nm];setLooks(q);if(curLook===nm)curLook="";renderLooks()});
+  r.append(g,rp,rn,d);wrap.append(r)});
+ el.append(wrap);
+ if(!names.length){const p=document.createElement("p");p.className="cp-note";p.textContent="No saved looks yet.";el.append(p)}}
 panel=FS.buildPanel(root,{changed:k=>{if(k==="stage"||k==="preview")setStage();else if(k!=="hold"&&k!=="build")changed();updateBar()}});
 const fs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 const nextStep=d=>{const{cyc}=tmg();T=Math.max(0,(Math.floor(T/cyc)+d)*cyc)};
@@ -201,7 +210,7 @@ $("fsAdd").onclick=()=>$("fi").click();$("fsFolder").onclick=()=>$("fd").click()
 $("fsReroll").onclick=()=>{S.seed++;FS.save();changed()};$("fsFull").onclick=fs;
 $("fsLink").onclick=()=>{const b=$("fsLink"),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const s=u.toString()+"#look="+FS.b64e(FS.lookOf());
  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy display link",1500)},()=>prompt("Copy this link",s))};
-$("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);n.value="";renderLooks()};
+$("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
 $("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({fotostat:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="fotostat-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
 $("fsReset").onclick=()=>{for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];FS.save();panel.sync();changed()};
