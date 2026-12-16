@@ -1452,3 +1452,7 @@ body.bar-off #touchBar { display: none; }
 #controls .fs-two { display: flex; gap: 8px; }
 #controls .fs-two .cp-text { width: 50%; }
 #controls .cp-text { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--cp-line-strong); border-radius: 10px; background: var(--cp-sunk); color: var(--cp-text); font-size: 14px; }
+
+/* Start circle holds the copy icon (two pages) instead of the word "open". */
+#startOpen, .sa-open { display: inline-flex; align-items: center; justify-content: center; }
+#startOpen svg { display: block; }
