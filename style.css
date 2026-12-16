@@ -1519,3 +1519,7 @@ html:not(.show-start) #startWord { display: none; }
 @media (min-width: 901px) and (pointer: fine) {
   body.panel-open #touchBar { display: flex !important; left: calc((100vw - 400px) / 2); }
 }
+
+#demoCap{position:fixed;top:20px;right:20px;max-width:min(30ch,70vw);z-index:5;pointer-events:none;color:#fff;mix-blend-mode:difference;font:500 14px/1.4 "IBM Plex Mono",monospace;text-align:right}
+#demoCap b{display:block;font-weight:600;margin-bottom:.3em}
+#demoCap{transition:opacity 1.2s}#demoCap.mute{opacity:.35}#demoCap .w{opacity:0;transition:opacity .3s}#demoCap .w.on{opacity:1}#demoCap b.w{display:block}
