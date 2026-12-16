@@ -55,6 +55,7 @@
   /* ---------- value formats ---------- */
   const F = {
     sec: (v) => (v / 1000).toFixed(1) + "s",
+    ms: (v) => Math.round(v) + "ms",
     pct: (v) => v + "%",
     off: (v) => (v ? v + "%" : "off"),
     pm: (v) => (v ? "± " + v + "%" : "off"),
@@ -116,8 +117,8 @@
     ] },
     { tab: "motion", label: "Motion", icon: "timer", cards: [
       { card: "Timing", open: true, items: [
-        R("hold", "Hold", 200, 10000, 100, "sec"),
-        R("build", "Build", 200, 10000, 100, "sec"),
+        R("hold", "Hold", 100, 10000, 50, "ms"),
+        R("build", "Build", 100, 10000, 50, "ms"),
         W("shuffle", "Shuffle image order"),
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsReroll">Re-roll strips</button></div>` },
       ] },
@@ -216,7 +217,7 @@
       sm("ctrl_ht", S.ht ? "every strip · " + S.htSize : "off");
       sm("ctrl_hp", S.hp ? S.hp + "% of strips" : "off");
       sm("ctrl_duo", S.duo ? "every strip" : S.duoR ? S.duoR + "% of strips" : "off");
-      sm("ctrl_hold", (S.hold / 1000).toFixed(1) + "s hold · " + (S.build / 1000).toFixed(1) + "s build");
+      sm("ctrl_hold", S.hold + "ms hold · " + S.build + "ms build");
       sm("ctrl_dir", S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
       const now = root.querySelector("#cpNow");
       if (now) now.textContent = [S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
