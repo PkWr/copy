@@ -268,7 +268,7 @@ function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="a
  aboutEl.classList.toggle("is-on",on);aboutEl.querySelector(".start-drawer").classList.toggle("is-open",on)}
 /* keys */
 /* demo: each effect on its own, one at a time, then they start to combine, then loop. Settings are put back when it stops. */
-const DBASE={paste:true,dir:"v",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
+const DBASE={paste:true,dir:"h",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
 const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20}]],
 ["Screen",[{hp:15,hpSize:40,hv:100},{hp:35,hpSize:30,hv:100},{hp:70,hpSize:20,hv:100}]],
 ["Colour",[{duoR:20,duoSh:true},{duoR:45,duoSh:true,neg:10},{duoR:80,duoSh:true,neg:30}]],
