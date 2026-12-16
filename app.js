@@ -57,7 +57,7 @@ function stageSize(){
 let items=[];const act=()=>items.filter(x=>x.on);
 const MAXPX=5000;
 let db=null;
-const idb=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const r=indexedDB.open("fotostat",1);r.onupgradeneeded=()=>r.result.createObjectStore("imgs",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(db=r.result);r.onerror=()=>rej(r.error)});
+const idb=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const r=indexedDB.open("copy",1);r.onupgradeneeded=()=>r.result.createObjectStore("imgs",{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(db=r.result);r.onerror=()=>rej(r.error)});
 const dbDo=(mode,f)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction("imgs",mode),s=t.objectStore("imgs"),r=f(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
 async function makeItem(blob,name,on,id){
  const bm=await createImageBitmap(blob);let src=bm;
@@ -211,8 +211,8 @@ let panT=0;const stg=$("stage");
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.stage==="window"||S.preview)setStage()},200)});
 /* ---------- panel, bars, about, saves (Spot's structure) ---------- */
 const root=$("controls"),iconSvg=FS.iconSvg;
-const looks=()=>{try{return JSON.parse(localStorage.getItem("fotostat_looks")||"{}")}catch(e){return{}}};
-const setLooks=L=>{try{localStorage.setItem("fotostat_looks",JSON.stringify(L))}catch(e){}};
+const looks=()=>{try{return JSON.parse(localStorage.getItem("copy_looks")||"{}")}catch(e){return{}}};
+const setLooks=L=>{try{localStorage.setItem("copy_looks",JSON.stringify(L))}catch(e){}};
 let panel;
 function renderList(){const l=$("fsList"),c=$("fsCount");if(!l)return;l.innerHTML="";
  const mine=items.filter(x=>!x.demo);
@@ -244,7 +244,7 @@ $("fsReroll").onclick=()=>{S.seed++;FS.save();changed()};$("fsFull").onclick=fs;
 $("fsLink").onclick=()=>{const b=$("fsLink"),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const s=u.toString()+"#look="+FS.b64e(FS.lookOf());
  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy display link",1500)},()=>prompt("Copy this link",s))};
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
-$("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({fotostat:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({copy:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
 $("fsReset").onclick=()=>{for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];FS.save();panel.sync();changed()};
 $("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};

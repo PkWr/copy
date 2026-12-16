@@ -37,7 +37,7 @@
   };
   const DISPLAY = ["stage", "cw", "ch", "preview"];
   const S = { ...DEF };
-  try { Object.assign(S, JSON.parse(localStorage.getItem("fotostat_s") || "{}")); } catch (e) {}
+  try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   const P = new URLSearchParams(location.search);
   let urlStage = false;
   if (P.get("stage")) {
@@ -51,7 +51,7 @@
   const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
   try { const h = /look=([^&]+)/.exec(location.hash); if (h) { const o = b64d(h[1]); for (const k in o) if (k in DEF && !DISPLAY.includes(k)) S[k] = o[k]; } } catch (e) {}
-  const save = () => { if (!urlStage) try { localStorage.setItem("fotostat_s", JSON.stringify(S)); } catch (e) {} };
+  const save = () => { if (!urlStage) try { localStorage.setItem("copy_s", JSON.stringify(S)); } catch (e) {} };
   const lookOf = () => { const o = {}; for (const k in DEF) if (!DISPLAY.includes(k)) o[k] = S[k]; return o; };
 
   /* ---------- value formats ---------- */
@@ -207,7 +207,7 @@
     const sw = c.sw ? `<input type="checkbox" class="cp-switch" id="ctrl_${c.sw}" data-k="${c.sw}" aria-label="${esc(c.card)} on">` : "";
     return `<section class="cp-card${c.open ? " is-open" : ""}"${when(c.when)}><div class="cp-card-head"><button type="button" class="cp-card-toggle" aria-expanded="${c.open ? "true" : "false"}"><span data-icon="keyboard_arrow_down"></span><b>${esc(c.card)}</b><small></small></button>${sw}</div><div class="cp-card-body">${c.items.map(itemHtml).join("")}</div></section>`;
   }
-  const TAB_KEY = "fotostatTab";
+  const TAB_KEY = "copyTab";
   function buildPanel(root, hooks) {
     const tabBtn = (t) => `<button type="button" data-tab="${t.tab}"><span data-icon="${t.icon}"></span>${esc(t.label)}</button>`;
     root.innerHTML =
