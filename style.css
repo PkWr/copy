@@ -1521,6 +1521,6 @@ html:not(.show-start) #startWord { display: none; }
 }
 
 
-#demoCap{position:fixed;top:24px;left:24px;right:auto;max-width:min(44ch,84vw);margin:0;z-index:5;pointer-events:none;color:#fff;font:500 clamp(20px,2.6vw,34px)/1.3 "IBM Plex Mono",monospace;text-align:left}
+#demoCap{position:fixed;top:24px;left:24px;right:auto;max-width:min(44ch,84vw);margin:0;z-index:5;pointer-events:none;color:#fff;mix-blend-mode:difference;font:500 clamp(20px,2.6vw,34px)/1.3 "IBM Plex Mono",monospace;text-align:left}
 #demoCap .s{transition:opacity 1.2s}#demoCap .s.old{opacity:.35}
 #demoCap .w{opacity:0;transition:opacity .3s}#demoCap .w.on{opacity:1}
