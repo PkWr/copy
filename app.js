@@ -170,8 +170,9 @@ function paintBand(b){
  const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle=S.stock;g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
  const cm=S.cam&&b.cm?camOf(b,bw,bh):null,pc=S.pcp?pcOf():null,pad=Math.max(cm?cm.pad:0,pc?pc.pad:0);
  if(HASF)g.filter=FILT()+(b.col||pc||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"")+(pc?pc.f:"");
+ if(S.stock.toLowerCase()!=="#000000")g.globalCompositeOperation="multiply";
  if(pad>0){const p=pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
- else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
+ else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";g.globalCompositeOperation="source-over";
  if(cm)camLight(g,b,bw,bh,cm);
  if(pc)pcMark(g,bw,bh,ox,oy);
  if(b.ac&&b.ac.im&&b.ac.im.im){const o=mk(bw,bh),og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,bw,bh);if(HASF)og.filter="grayscale(1) brightness(1.25) contrast(1.6)";
@@ -271,22 +272,22 @@ function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="a
 const DBASE={paste:true,dir:"h",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
 const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20}]],
 ["Screen",[{hp:15,hpSize:40,hv:100},{hp:35,hpSize:30,hv:100},{hp:70,hpSize:20,hv:100}]],
-["Colour",[{duoR:20,duoSh:true},{duoR:45,duoSh:true,neg:10},{duoR:80,duoSh:true,neg:30}]],
+["Colour",[{stock:"#f4f2ee",duoR:20,duoSh:true},{stock:"#ffe100",duoR:45,duoSh:true,neg:10},{stock:"#d7261e",duoR:80,duoSh:true,neg:30}]],
 ["Acetate",[{aceP:20,aceD:40},{aceP:45,aceD:60},{aceP:80,aceD:85,aceTint:true}]],
 ["Photostat",[{cam:true,camBlur:25,camBulb:30,camCon:30,camGrain:15},{cam:true,camBlur:50,camBulb:50,camCon:60,camGrain:30},{cam:true,camBlur:80,camBulb:70,camCon:90,camGrain:50}]],
 ["Photocopier",[{pcp:true,pcG:1,pcS:20,pcD:15,pcL:15},{pcp:true,pcG:2,pcS:40,pcD:30,pcL:30},{pcp:true,pcG:4,pcS:70,pcD:55,pcL:50}]],
 ["Motion",[{strips:12,randN:true,vari:100,hold:600,build:800},{strips:20,randN:true,vari:100,hold:250,build:250},{strips:30,randN:true,vari:100,hold:80,build:80}]]];
-const DT={"Paste-up":["You cut the image into three wide strips and lay them over one another.","You cut more strips, from different images, and paste them down in layers.","You keep cutting until the strips are thin and the images can no longer be told apart."],
-"Screen":["You screen a few of the strips into halftone dots.","You screen more of them, with finer dots, until tone becomes pattern.","You screen almost every strip, packing the dots in close."],
-"Colour":["You flip a few strips to two colours.","You recolour more strips and print the odd one as a negative.","You recolour most of them and print many as negatives, so light turns to dark."],
-"Acetate":["You lay a second image over a few strips, like a sheet of acetate.","You lay on more sheets and let them show through.","You stack heavy, tinted sheets until the images print through each other."],
-"Photostat":["You shoot the collage on the copy camera, soft and a little grainy.","You open the lens wider and turn the bulbs up, so focus falls away and contrast hardens.","You push it until the blur is deep, the highlights burn out and the grain takes over."],
-"Photocopier":["You pass it once through the photocopier and pick up a little toner speckle.","You copy the copy, and streaks and shadow creep in.","You copy the copies four generations deep, until the image starts to break up."],
-"Motion":["You put it on screen and let the collage rebuild, slowly.","You speed it up and add strips on each pass.","You push it until it rebuilds faster than you can read it."]};
-const DC={"Screen":"You take the paste-up and screen it into dots.","Colour":"You recolour the screened strips, some flipped to negative.","Acetate":"You lay acetate over the top.","Photostat":"You shoot the lot on the copy camera.","Photocopier":"You run the photostat through the photocopier.","Motion":"You put it all in motion."};
+const DT={"Paste-up":["You make three wide cuts and paste the strips down, one over another.","You cut again, from other copies, and paste them down in layers.","You keep cutting and pasting until the strips are thin and every copy is buried."],
+"Screen":["You put a screen over a few strips and the tone breaks into halftone dots.","You screen more of them, finer, until the grey is all dots.","You screen nearly every strip and pack the dots tight."],
+"Colour":["You copy the paste-up onto cream stock, a few strips reversed to two colours.","You copy it again onto yellow stock and print the odd strip as a negative.","You copy onto red stock with most strips reversed, so black prints as colour."],
+"Acetate":["You lay a second copy on acetate over a few strips.","You lay on more sheets so the copies underneath show through.","You stack heavy, tinted acetates until the copies print through each other."],
+"Photostat":["You shoot it on the copy camera, soft at the edges with a little grain.","You open the lens and bring the bulbs up, so depth falls away and contrast hardens.","You overexpose it until the highlights burn out and the grain takes over."],
+"Photocopier":["You lay it on the platen and take one pass, leaving a little toner speckle.","You copy the copy, and drum streaks and lid shadow creep in.","You copy the copies four generations deep, until the toner breaks up."],
+"Motion":["You put the copies on screen and let the paste-up rebuild, slowly.","You speed it up and add strips on each pass.","You push it until it rebuilds faster than you can read it."]};
+const DC={"Screen":"You screen the paste-up into dots.","Colour":"You copy it onto coloured stock, some strips reversed.","Acetate":"You lay acetate over the copies.","Photostat":"You shoot the lot on the copy camera.","Photocopier":"You pass it through the photocopier.","Motion":"You put the copies in motion."};
 const DSTEPS=[];
 DM.forEach(m=>m[1].forEach((p,k)=>DSTEPS.push([m[0]+" · "+(k+1)+"/3",[p],DT[m[0]][k]])));
-for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?DC[DM[n-1][0]]:["You turn everything up a little.","You turn it all up further.","You push every process to the limit."][k]]))}
+for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?DC[DM[n-1][0]]:["You make another generation.","You copy the copy again, pushing every setting up.","You push every process until the copies break down."][k]]))}
 let dTimer=0,dStep=0,dSnap=null;
 function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
 let capT=[];
