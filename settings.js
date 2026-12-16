@@ -42,7 +42,7 @@
   S.demo = false;
   const P = new URLSearchParams(location.search);
   if (P.has("build")) { S.demo = true; const n = +P.get("build"); S.demoSec = n >= 1 && n <= 60 ? n : 3; }
-  if (P.has("demo")) { S.demo = !["0", "false", "off"].includes(P.get("demo")); const n = +P.get("demo"); if (n >= 3 && n <= 60) S.demoSec = n; }
+  if (P.has("demo")) { S.demo = !["0", "false", "off"].includes(P.get("demo")); const n = +P.get("demo"); if (n >= 1 && n <= 60) S.demoSec = n; }
   let urlStage = false;
   if (P.get("stage")) {
     const v = P.get("stage").toLowerCase(), m = /^(\d+)x(\d+)$/.exec(v);
@@ -186,7 +186,7 @@
         { t: "note", text: "The link carries the look and the screen, not the images. Add images once on each machine. Add bar=off for a clean screen." },
       ] },
       { card: "Demo", sw: "demo", open: true, items: [
-        R("demoSec", "Seconds per step", 3, 30, 1, "s"),
+        R("demoSec", "Seconds per step", 1, 30, 1, "s"),
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsDemoLink">Copy demo link</button><button type="button" class="cp-btn" id="fsBuildLink">Copy build link</button></div>` },
         { t: "note", text: "Shows each effect on its own, one at a time, then combines them, then settles on the default look and stops. Stopping it early puts your own settings back. Key: D. The build link skips the one-at-a-time part and builds straight up to the default." },
       ] },
