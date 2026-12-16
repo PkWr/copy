@@ -152,14 +152,25 @@ function camLight(g,b,bw,bh,cm){
   gr.addColorStop(0,`rgba(255,255,255,${a.toFixed(3)})`);gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.globalCompositeOperation="lighter";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}
  if(S.camGrain>0){if(!GRN){GRN=mk(192,192);const q=GRN.getContext("2d"),im=q.createImageData(192,192);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}q.putImageData(im,0,0)}
   g.globalAlpha=S.camGrain/100*.55;g.globalCompositeOperation="overlay";g.fillStyle=g.createPattern(GRN,"repeat");g.fillRect(0,0,bw,bh);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
+/* photocopier: dry toner copy. Contrast and blur grow with each copy of a copy; speckle, drum streaks and lid shadow are marks of the machine */
+function pcOf(){const G=S.pcG,s=Math.min(W,H)/1080,bl=G*.6*s;
+ return{pad:bl>=1?Math.ceil(bl*2.2):0,f:(bl>=.4?` blur(${bl.toFixed(1)}px)`:"")+` brightness(${(1.35-.7*S.pcT/100).toFixed(3)}) contrast(${(1.8*(1+.4*G)).toFixed(2)})`}}
+let SPK=null,STK=null;
+function pcTiles(){const s=Math.max(1,Math.min(W,H)/540);if(SPK&&SPK.s===s)return;const R=rngS(77),mkT=col=>{const c=mk(256,256),q=c.getContext("2d");q.fillStyle=col;for(let i=0;i<150;i++){q.globalAlpha=.4+R()*.6;q.beginPath();q.arc(R()*256,R()*256,(.4+R()*R()*1.8)*s,0,7);q.fill()}return c};SPK={s,b:mkT("#000"),w:mkT("#fff")}}
+function pcStreaks(){if(STK&&STK.k===S.seed+"|"+W)return STK.l;const R=rngS(S.seed*7919+5),l=[];for(let i=0;i<14;i++)l.push({x:R()*W,w:(.5+R()*2.5)*Math.max(1,W/1920),a:.25+R()*.55,d:R()<.8});STK={k:S.seed+"|"+W,l};STK.l=l;return l}
+function pcMark(g,bw,bh,ox,oy){
+ if(S.pcS>0){pcTiles();for(const k of["b","w"]){const pt=g.createPattern(SPK[k],"repeat");pt.setTransform(new DOMMatrix().translate((ox*7+(k==="w"?91:0))%256,(oy*5+(k==="w"?53:0))%256));g.globalAlpha=S.pcS/100*(k==="w"?.8:1);g.fillStyle=pt;g.fillRect(0,0,bw,bh)}g.globalAlpha=1}
+ if(S.pcD>0){for(const t of pcStreaks()){if(t.x<ox-4||t.x>ox+bw)continue;g.fillStyle=(t.d?"rgba(0,0,0,":"rgba(255,255,255,")+(t.a*S.pcD/100).toFixed(3)+")";g.fillRect(t.x-ox,0,t.w,bh)}}
+ if(S.pcL>0){const lg=g.createLinearGradient(-ox,0,-ox+W*.16,0);lg.addColorStop(0,`rgba(0,0,0,${(S.pcL/100*.85).toFixed(3)})`);lg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=lg;g.fillRect(0,0,bw,bh)}}
 function paintBand(b){
  const bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
  const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
- const cm=S.cam&&b.cm?camOf(b,bw,bh):null;
- if(HASF)g.filter=FILT()+(b.col||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"");
- if(cm&&cm.pad>0){const p=cm.pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
+ const cm=S.cam&&b.cm?camOf(b,bw,bh):null,pc=S.pcp?pcOf():null,pad=Math.max(cm?cm.pad:0,pc?pc.pad:0);
+ if(HASF)g.filter=FILT()+(b.col||pc||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"")+(pc?pc.f:"");
+ if(pad>0){const p=pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
  else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
  if(cm)camLight(g,b,bw,bh,cm);
+ if(pc)pcMark(g,bw,bh,ox,oy);
  if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
  if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
@@ -235,9 +246,9 @@ $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchang
 const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
 function buildBar(){if(!BAR_UI||bar)return;bar=document.createElement("div");bar.id="touchBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Display controls");
  const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
- mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbCamera","Camera","photo_camera",()=>showControls(true,"camera"));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
+ mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbCamera","Photostat","photo_camera",()=>showControls(true,"camera"));mk("tbCopier","Copier","print",()=>showControls(true,"copier"));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
  document.body.append(bar);updateBar();showBar()}
-function updateBar(){if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbCamera");if(m)m.setAttribute("aria-pressed",String(!!S.cam))}
+function updateBar(){if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbCamera");if(m)m.setAttribute("aria-pressed",String(!!S.cam));const q=$("tbCopier");if(q)q.setAttribute("aria-pressed",String(!!S.pcp))}
 function showBar(){if(!bar)return;bar.style.opacity="1";bar.style.pointerEvents="auto";clearTimeout(barT);barT=setTimeout(()=>{if(root.classList.contains("hidden")){bar.style.opacity="0";bar.style.pointerEvents="none"}},3000)}
 addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */
