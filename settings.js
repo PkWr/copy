@@ -41,6 +41,7 @@
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
   const P = new URLSearchParams(location.search);
+  if (P.has("build")) { S.demo = true; const n = +P.get("build"); if (n >= 3 && n <= 60) S.demoSec = n; }
   if (P.has("demo")) { S.demo = !["0", "false", "off"].includes(P.get("demo")); const n = +P.get("demo"); if (n >= 3 && n <= 60) S.demoSec = n; }
   let urlStage = false;
   if (P.get("stage")) {
@@ -186,7 +187,8 @@
       ] },
       { card: "Demo", sw: "demo", open: true, items: [
         R("demoSec", "Seconds per step", 3, 30, 1, "s"),
-        { t: "note", text: "Shows each effect on its own, one at a time, then starts to combine them, then loops. Your settings come back when you turn it off. Add ?demo to the address to start in demo. Key: D." },
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsDemoLink">Copy demo link</button><button type="button" class="cp-btn" id="fsBuildLink">Copy build link</button></div>` },
+        { t: "note", text: "Shows each effect on its own, one at a time, then combines them, then settles on the default look and stops. Stopping it early puts your own settings back. Key: D. The build link skips the one-at-a-time part and builds straight up to the default." },
       ] },
       { card: "Saved looks", open: true, items: [
         { t: "html", html: `<input type="text" class="cp-text" id="fsName" placeholder="name this look" maxlength="40" autocomplete="off" spellcheck="false"><div class="cp-btns"><button type="button" class="cp-btn" id="fsSave">Save look</button><button type="button" class="cp-btn" id="fsExport">Export</button><button type="button" class="cp-btn" id="fsImport">Import</button><button type="button" class="cp-btn" id="fsReset">Reset</button></div><div class="cp-chips" id="fsLooks"></div>` },
