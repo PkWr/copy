@@ -117,8 +117,8 @@
     ] },
     { tab: "motion", label: "Motion", icon: "timer", cards: [
       { card: "Timing", open: true, items: [
-        R("hold", "Hold", 100, 10000, 50, "ms"),
-        R("build", "Build", 100, 10000, 50, "ms"),
+        R("hold", "Hold", 50, 10000, 50, "ms"),
+        R("build", "Build", 50, 10000, 50, "ms"),
         W("shuffle", "Shuffle image order"),
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsReroll">Re-roll strips</button></div>` },
       ] },
