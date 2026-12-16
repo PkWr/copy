@@ -1,4 +1,4 @@
-/* Fotostat: settings, the one list of controls, and the controls panel.
+/* Copy: settings, the one list of controls, and the controls panel.
    Panel markup and class names follow spot.pkwr.co (style.css). */
 (function () {
   "use strict";

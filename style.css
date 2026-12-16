@@ -1441,7 +1441,7 @@ body.reel-bar-on #reelCaption { bottom: calc(clamp(16px, 2.6vh, 40px) + 48px); }
 #controls .cp-colour-swatch input[type="color"]::-webkit-color-swatch { border-radius: inherit; }
 #controls .cp-colour-swatch input[type="color"]::-moz-color-swatch { border-radius: inherit; }
 
-/* ===== Fotostat additions (same card / chip style as Spot) ===== */
+/* ===== Copy additions (same card / chip style as Spot) ===== */
 body.bar-off #touchBar { display: none; }
 #controls .fs-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; }
 #controls .fs-thumbs:empty { display: none; }

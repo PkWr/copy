@@ -5,9 +5,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fotostat</title>
+<title>Copy</title>
 <!-- style.css / settings.js / app.js carry a version so a browser never runs a cached old copy. -->
-<link rel="stylesheet" href="style.css?v=0.1.24">
+<link rel="stylesheet" href="style.css?v=0.1.25">
 </head>
 <body>
   <!-- Start screen: a plain visit (no ?stage / ?scene / ?reel … in the
@@ -15,17 +15,17 @@
        the showreel or the Igloo skip it and go straight in. -->
   <script>if (!location.search && !location.hash) document.documentElement.classList.add("show-start");</script>
   <div id="startScreen">
-    <button type="button" id="startOpen" aria-label="Open Fotostat"></button>
+    <button type="button" id="startOpen" aria-label="Open Copy"></button>
     <span id="startWord" aria-hidden="true">open</span>
         <a class="start-version" id="fsVersion" href="changelog.html" title="Changelog">v0.1</a>
     <!-- Side strip, as on spot.pkwr.co: rolling over (or clicking / tapping) it slides the About panel out; its text is read from about.html (one copy). -->
     <div class="start-drawer" id="startDrawer">
-      <button type="button" class="start-strip" id="startStrip" aria-expanded="false" aria-controls="startPanel" aria-label="About Fotostat">
-        <span class="strip-label">Fotostat · About</span>
+      <button type="button" class="start-strip" id="startStrip" aria-expanded="false" aria-controls="startPanel" aria-label="About Copy">
+        <span class="strip-label">Copy · About</span>
         <span class="strip-icon" aria-hidden="true">+</span>
       </button>
-      <aside class="start-panel" id="startPanel" aria-label="About Fotostat">
-        <div class="sa-content" id="startAboutContent"><p><a href="about.html">About Fotostat</a></p></div>
+      <aside class="start-panel" id="startPanel" aria-label="About Copy">
+        <div class="sa-content" id="startAboutContent"><p><a href="about.html">About Copy</a></p></div>
         <footer class="sp-foot"><span>© 2026 pkwr</span><a href="about.html">Open as a page</a></footer>
       </aside>
     </div>
@@ -92,7 +92,7 @@
         main.querySelectorAll('a[href="index.html"]').forEach(function (n) { n.remove(); });
         document.getElementById("startAboutContent").innerHTML = main.innerHTML;
         // Phones: the panel covers the circle, so it carries its own way in.
-        // Summary first, then an open circle and "More about Fotostat"; the rest
+        // Summary first, then an open circle and "More about Copy"; the rest
         // unfolds below, with a second open circle at the end.
         // (Built on every screen; CSS shows it only where the panel is wide
         // enough to cover the circle — narrow screens and narrow windows.)
@@ -102,12 +102,12 @@
         box.classList.add("is-short");
         var circle = function () {
           var b = document.createElement("button");
-          b.type = "button"; b.className = "sa-open"; b.setAttribute("aria-label", "Open Fotostat"); b.textContent = "open";
+          b.type = "button"; b.className = "sa-open"; b.setAttribute("aria-label", "Open Copy"); b.textContent = "open";
           b.addEventListener("click", function () { setAbout(false); open(); });
           return b;
         };
         var more = document.createElement("button");
-        more.type = "button"; more.className = "sa-more"; more.textContent = "More about Fotostat \u2193";
+        more.type = "button"; more.className = "sa-more"; more.textContent = "More about Copy \u2193";
         more.addEventListener("click", function () { box.classList.remove("is-short"); more.remove(); });
         var lead = document.createElement("div");
         lead.className = "sa-lead";
@@ -131,7 +131,7 @@
       });
     })();
   </script>
-  <script src="settings.js?v=0.1.24"></script>
-  <script src="app.js?v=0.1.24"></script>
+  <script src="settings.js?v=0.1.25"></script>
+  <script src="app.js?v=0.1.25"></script>
 </body>
 </html>

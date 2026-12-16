@@ -1,4 +1,4 @@
-/* Fotostat: engine and page. Needs settings.js (window.FS). */
+/* Copy: engine and page. Needs settings.js (window.FS). */
 (function(){"use strict";
 const {S,DEF,DISPLAY}=FS;const BAR_OFF=["off","0","none","hide","false"].includes((FS.params.get("bar")||"").toLowerCase());
 /* ---------- helpers ---------- */
@@ -244,10 +244,10 @@ $("fsReroll").onclick=()=>{S.seed++;FS.save();changed()};$("fsFull").onclick=fs;
 $("fsLink").onclick=()=>{const b=$("fsLink"),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const s=u.toString()+"#look="+FS.b64e(FS.lookOf());
  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy display link",1500)},()=>prompt("Copy this link",s))};
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
-$("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({fotostat:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="fotostat-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({fotostat:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
 $("fsReset").onclick=()=>{for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];FS.save();panel.sync();changed()};
-$("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Fotostat looks file")}e.target.value=""};
+$("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};
 $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 /* bottom bar, as on Spot (hidden with bar=off and on the Igloo wall) */
 const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
@@ -261,7 +261,7 @@ addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */
 let aboutEl=null;
 function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="appAbout";
- w.innerHTML=`<div class="start-drawer"><button type="button" class="start-strip" aria-label="Close About"><span class="strip-label">Fotostat · About</span><span class="strip-icon" aria-hidden="true">+</span></button><aside class="start-panel" aria-label="About Fotostat"><div class="sa-content"><p><a href="about.html" target="_blank" rel="noopener">About Fotostat</a></p></div><footer class="sp-foot"><span>© 2026 pkwr</span><a href="about.html" target="_blank" rel="noopener">Open as a page</a></footer></aside></div>`;
+ w.innerHTML=`<div class="start-drawer"><button type="button" class="start-strip" aria-label="Close About"><span class="strip-label">Copy · About</span><span class="strip-icon" aria-hidden="true">+</span></button><aside class="start-panel" aria-label="About Copy"><div class="sa-content"><p><a href="about.html" target="_blank" rel="noopener">About Copy</a></p></div><footer class="sp-foot"><span>© 2026 pkwr</span><a href="about.html" target="_blank" rel="noopener">Open as a page</a></footer></aside></div>`;
  document.body.append(w);const d=w.querySelector(".start-drawer");w.querySelector(".start-strip").onclick=()=>setAbout(false);w.addEventListener("pointerdown",e=>{if(!d.contains(e.target))setAbout(false)});
  fetch("about.html").then(r=>r.text()).then(h=>{const m=new DOMParser().parseFromString(h,"text/html").querySelector("main");if(!m)return;m.querySelectorAll("footer, .eyebrow, a[href='index.html']").forEach(n=>n.remove());w.querySelector(".sa-content").innerHTML=m.innerHTML}).catch(()=>{});
  void w.offsetWidth;aboutEl=w}
