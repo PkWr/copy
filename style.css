@@ -1453,11 +1453,11 @@ body.bar-off #touchBar { display: none; }
 #controls .fs-two .cp-text { width: 50%; }
 #controls .cp-text { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--cp-line-strong); border-radius: 10px; background: var(--cp-sunk); color: var(--cp-text); font-size: 14px; }
 
-/* Start page: no circle. The copy icon (two pages) is the shape itself: a light
-   page-pair on black; on hover the pages turn clear and open a window onto the
-   app running behind. The black is a full-screen layer with the icon cut out. */
+/* Start page: no circle. The copy icon (two pages), tilted, is a window onto the
+   app running behind; on hover it opens to twice the size. The black is a
+   full-screen layer with the icon cut out. */
 #startScreen {
-  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='%23fff'/%3E%3Crect x='28' y='20' width='58' height='76' rx='9' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='12' y='4' width='58' height='76' rx='8' fill='%23000' mask='url(%23m)'/%3E%3Crect x='34' y='26' width='52' height='70' rx='6' fill='%23000'/%3E%3C/svg%3E");
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='translate(50 50) rotate(-12) scale(.84) translate(-49 -50)'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='%23fff'/%3E%3Crect x='28' y='20' width='58' height='76' rx='9' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='12' y='4' width='58' height='76' rx='8' fill='%23000' mask='url(%23m)'/%3E%3Crect x='34' y='26' width='52' height='70' rx='6' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
   --sz: clamp(140px, 26vmin, 260px);
 }
 html.show-start #startScreen::before {
@@ -1474,7 +1474,7 @@ html.show-start #startScreen:has(#startOpen:hover)::before, html.show-start #sta
 }
 #startOpen {
   position: relative; z-index: 1; width: var(--sz); height: var(--sz); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0;
-  background: #ececec; box-shadow: none !important; color: transparent;
+  background: transparent; box-shadow: none !important; color: transparent;
   -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
 }
 #startOpen:hover, #startOpen:focus-visible { background: transparent; transform: scale(2); }
