@@ -95,8 +95,9 @@ function permAt(L,n){const key=L+"|"+n+"|"+S.seed+"|"+S.shuffle;let p=permMemo.g
  if(S.shuffle){const R=rngS(S.seed*7919+L*131+n);for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]]}if(L>0&&n>1&&p[0]===permAt(L-1,n)[0])p.push(p.shift())}
  else p=p.map(i=>(i+L)%n);
  if(permMemo.size>200)permMemo.clear();permMemo.set(key,p);return p}
-const wallOff=()=>SEAMS>1&&S.dir!=="h"&&S.lay==="walldiff"?1:0;
-const perWall=()=>SEAMS>1&&S.dir!=="h"&&S.lay!=="single";
+const DIR=()=>S.paste===false?"off":S.dir;
+const wallOff=()=>SEAMS>1&&DIR()!=="h"&&S.lay==="walldiff"?1:0;
+const perWall=()=>SEAMS>1&&DIR()!=="h"&&S.lay!=="single";
 function imgFor(k,w,n){const A=act(),L=Math.floor(k/n),j=k%n,pos=j+1,off=wallOff()*w;
  return pos>=n?A[permAt(L+1,n)[off%n]]:A[permAt(L,n)[(pos+off)%n]]}
 function mkBand(R,horiz,p0,p1,wall,im){
@@ -107,19 +108,19 @@ function mkBand(R,horiz,p0,p1,wall,im){
  const cm=S.cam?{d:R(),gx:R(),gy:R()}:null,ac=S.aceP>0&&R()*100<S.aceP?PAL[Math.floor(R()*PAL.length)]:null;
  return{horiz,p0,p1,wall,im,fr,cm,ac,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
 function stepBands(k,n){
- const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=S.dir==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
+ const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=DIR()==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
  for(let w=0;w<secs;w++){
-  const N=S.dir==="off"?1:(S.randN?3+Math.floor(R()*Math.max(1,S.strips-2)):S.strips),wt=[];let sum=0;
+  const N=DIR()==="off"?1:(S.randN?3+Math.floor(R()*Math.max(1,S.strips-2)):S.strips),wt=[];let sum=0;
   for(let q=0;q<N;q++){const v=Math.max(.05,1+S.vari/100*(R()*2-1));wt.push(v);sum+=v}
   const ed=[Math.round(w*sl)];let acc=0;for(let q=0;q<N;q++){acc+=wt[q];ed.push(Math.round(w*sl+acc/sum*sl))}
   const ord=[...Array(N).keys()];for(let q=N-1;q>0;q--){const z=Math.floor(R()*(q+1));[ord[q],ord[z]]=[ord[z],ord[q]]}
-  const K=last||S.dir==="off"?N:Math.max(1,Math.round(N*S.keep/100)),im=imgFor(k,w,n);
+  const K=last||DIR()==="off"?N:Math.max(1,Math.round(N*S.keep/100)),im=imgFor(k,w,n);
   for(let o=0;o<K;o++){const q=ord[o];all.push(mkBand(R,horiz,ed[q],ed[q+1],w,im))}
  }
  for(let q=all.length-1;q>0;q--){const z=Math.floor(R()*(q+1));[all[q],all[z]]=[all[z],all[q]]}
  all.forEach((b,i)=>b.at=i/all.length);return all}
 function baseBands(L,n){
- const A=act(),R=rngS(S.seed*31+L*7+5),horiz=S.dir==="h",secs=perWall()?SEAMS:1,out=[],p=permAt(L,n),sl=(horiz?H:W)/(horiz?1:secs);
+ const A=act(),R=rngS(S.seed*31+L*7+5),horiz=DIR()==="h",secs=perWall()?SEAMS:1,out=[],p=permAt(L,n),sl=(horiz?H:W)/(horiz?1:secs);
  if(horiz||secs===1){out.push(mkBand(R,false,0,W,0,A[p[0]]));out[0].fr=[0,0,W,H];return out}
  for(let w=0;w<secs;w++)out.push(mkBand(R,false,Math.round(w*W/secs),Math.round((w+1)*W/secs),w,A[p[(wallOff()*w)%n]]));return out}
 /* ---------- render ---------- */
@@ -177,7 +178,7 @@ function paintBand(b){
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
 /* ---------- timeline ---------- */
 let T=0,paused=false,cur=null,dirty=true,ready=false;
-const tmg=()=>S.dir==="off"?{H:0,Tm:1,cyc:Math.max(300,S.hold)}:{H:S.hold,Tm:S.build,cyc:S.hold+S.build};
+const tmg=()=>DIR()==="off"?{H:0,Tm:1,cyc:Math.max(300,S.hold)}:{H:S.hold,Tm:S.build,cyc:S.hold+S.build};
 function resetTo(s){
  const A=act(),n=A.length;cx.setTransform(1,0,0,1,0,0);cx.fillStyle=S.stock;cx.fillRect(0,0,W,H);cur=null;dirty=false;
  if(!n){cur={k:s,bands:[],i:0,single:true};return}

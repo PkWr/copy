@@ -29,7 +29,7 @@
   /* ---------- settings ---------- */
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
-    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
+    paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
@@ -74,8 +74,8 @@
   const SEL = (k, label, opts, when) => ({ t: "select", k, label, opts, when });
   const LAYOUT = [
     { tab: "strips", label: "Paste-up", icon: "layers", cards: [
-      { card: "Strips", open: true, items: [
-        SEL("dir", "Direction", [["v", "Vertical"], ["h", "Horizontal"], ["off", "Off (whole image)"]]),
+      { card: "Paste-up", sw: "paste", open: true, items: [
+        SEL("dir", "Direction", [["v", "Vertical"], ["h", "Horizontal"]]),
         R("strips", "Strips (per wall on the Igloo)", 2, 40, 1),
         W("randN", "Random strip count each step"),
         R("vari", "Width variation", 0, 100, 5, "pct"),
@@ -263,9 +263,9 @@
       sm("ctrl_cam", S.cam ? "on" : "off");
       sm("ctrl_pcp", S.pcp ? "on" : "off");
       sm("ctrl_hold", S.hold + "ms hold · " + S.build + "ms build");
-      sm("ctrl_dir", S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
+      sm("ctrl_paste", !S.paste || S.dir === "off" ? "off" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
       const now = root.querySelector("#cpNow");
-      if (now) now.textContent = [S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
+      if (now) now.textContent = [!S.paste || S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
     }
     root.querySelectorAll(".cp-body input[type=number]").forEach((el) => {
       el.addEventListener("input", () => { const v = +el.value; if (v >= 64) { S[el.id === "fsCw" ? "cw" : "ch"] = v; save(); hooks.changed("stage"); } });
