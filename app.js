@@ -249,7 +249,7 @@ dLink("fsDemoLink","demo","Copy demo link");dLink("fsBuildLink","build","Copy bu
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
 $("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({copy:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
-$("fsReset").onclick=()=>{for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];FS.save();panel.sync();changed()};
+let rst=0;$("fsReset").onclick=()=>{const b=$("fsReset");if(!rst){b.textContent="Sure?";rst=setTimeout(()=>{rst=0;b.textContent="Reset"},4000);return}clearTimeout(rst);rst=0;b.textContent="Reset";if(S.demo)demoSet(false);for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];curLook="";FS.save();panel.sync();changed();updateBar();renderLooks()};
 $("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};
 $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 /* bottom bar, as on Spot (hidden with bar=off and on the Igloo wall) */
