@@ -29,16 +29,18 @@
   /* ---------- settings ---------- */
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
-    paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
+    demo: false, demoSec: 8, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: false,
   };
-  const DISPLAY = ["stage", "cw", "ch", "preview"];
+  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec"];
   const S = { ...DEF };
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
+  S.demo = false;
   const P = new URLSearchParams(location.search);
+  if (P.has("demo")) { S.demo = !["0", "false", "off"].includes(P.get("demo")); const n = +P.get("demo"); if (n >= 3 && n <= 60) S.demoSec = n; }
   let urlStage = false;
   if (P.get("stage")) {
     const v = P.get("stage").toLowerCase(), m = /^(\d+)x(\d+)$/.exec(v);
@@ -51,13 +53,14 @@
   const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
   try { const h = /look=([^&]+)/.exec(location.hash); if (h) { const o = b64d(h[1]); for (const k in o) if (k in DEF && !DISPLAY.includes(k)) S[k] = o[k]; } } catch (e) {}
-  const save = () => { if (!urlStage) try { localStorage.setItem("copy_s", JSON.stringify(S)); } catch (e) {} };
+  const save = () => { if (!urlStage && !S.demo) try { localStorage.setItem("copy_s", JSON.stringify(S)); } catch (e) {} };
   const lookOf = () => { const o = {}; for (const k in DEF) if (!DISPLAY.includes(k)) o[k] = S[k]; return o; };
 
   /* ---------- value formats ---------- */
   const F = {
     sec: (v) => (v / 1000).toFixed(1) + "s",
     ms: (v) => Math.round(v) + "ms",
+    s: (v) => v + "s",
     pct: (v) => v + "%",
     gen: (v) => (v ? v + (v === 1 ? " copy" : " copies") : "off"),
     off: (v) => (v ? v + "%" : "off"),
@@ -180,6 +183,10 @@
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsFull">Fullscreen (F)</button><button type="button" class="cp-btn" id="fsLink">Copy display link</button></div>` },
         { t: "note", text: "The link carries the look and the screen, not the images. Add images once on each machine. Add bar=off for a clean screen." },
       ] },
+      { card: "Demo", sw: "demo", open: true, items: [
+        R("demoSec", "Seconds per step", 3, 30, 1, "s"),
+        { t: "note", text: "Shows each effect on its own, one at a time, then starts to combine them, then loops. Your settings come back when you turn it off. Add ?demo to the address to start in demo. Key: D." },
+      ] },
       { card: "Saved looks", open: true, items: [
         { t: "html", html: `<input type="text" class="cp-text" id="fsName" placeholder="name this look" maxlength="40" autocomplete="off" spellcheck="false"><div class="cp-btns"><button type="button" class="cp-btn" id="fsSave">Save look</button><button type="button" class="cp-btn" id="fsExport">Export</button><button type="button" class="cp-btn" id="fsImport">Import</button><button type="button" class="cp-btn" id="fsReset">Reset</button></div><div class="cp-chips" id="fsLooks"></div>` },
       ] },
@@ -261,12 +268,13 @@
       sm("ctrl_ht", S.ht ? "every strip · " + S.htSize : "off");
       sm("ctrl_hp", S.hp ? S.hp + "% of strips" : "off");
       sm("ctrl_duo", S.duo ? "every strip" : S.duoR ? S.duoR + "% of strips" : "off");
+      sm("ctrl_demo", S.demo ? (window.FS && window.FS.demoLabel) || "on" : "off");
       sm("ctrl_cam", S.cam ? "on" : "off");
       sm("ctrl_pcp", S.pcp ? "on" : "off");
       sm("ctrl_hold", S.hold + "ms hold · " + S.build + "ms build");
       sm("ctrl_paste", !S.paste || S.dir === "off" ? "off" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
       const now = root.querySelector("#cpNow");
-      if (now) now.textContent = [!S.paste || S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
+      if (now) now.textContent = S.demo ? "demo · " + ((window.FS && window.FS.demoLabel) || "") : [!S.paste || S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
     }
     root.querySelectorAll(".cp-body input[type=number]").forEach((el) => {
       el.addEventListener("input", () => { const v = +el.value; if (v >= 64) { S[el.id === "fsCw" ? "cw" : "ch"] = v; save(); hooks.changed("stage"); } });

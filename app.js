@@ -232,7 +232,7 @@ function renderLooks(){const el=$("fsLooks");if(!el)return;el.innerHTML="";const
   r.append(g,rp,rn,d);wrap.append(r)});
  el.append(wrap);
  if(!names.length){const p=document.createElement("p");p.className="cp-note";p.textContent="No saved looks yet.";el.append(p)}}
-panel=FS.buildPanel(root,{changed:k=>{if(k==="stage"||k==="preview")setStage();else if(k!=="hold"&&k!=="build")changed();updateBar()}});
+panel=FS.buildPanel(root,{changed:k=>{if(k==="stage"||k==="preview")setStage();else if(k==="demo")demoSet(S.demo);else if(k==="demoSec"){if(S.demo)demoSet(true)}else if(k!=="hold"&&k!=="build")changed();updateBar()}});
 const fs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 const nextStep=d=>{const{cyc}=tmg();T=Math.max(0,(Math.floor(T/cyc)+d)*cyc)};
 const setPaused=p=>{paused=p;$("cpPause").innerHTML=iconSvg(p?"play_arrow":"pause",20);updateBar()};
@@ -267,10 +267,21 @@ function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="a
  void w.offsetWidth;aboutEl=w}
  aboutEl.classList.toggle("is-on",on);aboutEl.querySelector(".start-drawer").classList.toggle("is-open",on)}
 /* keys */
+/* demo: each effect on its own, one at a time, then they start to combine, then loop. Settings are put back when it stops. */
+const DBASE={paste:true,dir:"v",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:false,shuffle:true,hold:900,build:1400};
+const DM=[["Paste-up",{}],["Screen",{hp:40,hpSize:30,hv:100}],["Colour",{duoR:55,duoSh:true,neg:20}],["Acetate",{aceP:45,aceD:70}],["Photostat",{cam:true,camBlur:60,camBulb:60,camCon:70,camGrain:35}],["Photocopier",{pcp:true,pcG:2,pcS:50,pcD:40,pcL:30}],["Motion",{strips:24,randN:true,vari:100,hold:120,build:120}]];
+const DSTEPS=[...DM.map((m,i)=>[m[0],[m[1]]]),...DM.slice(1).map((m,i)=>[DM.slice(0,i+2).map(x=>x[0]).join(" + "),DM.slice(0,i+2).map(x=>x[1])])];
+let dTimer=0,dStep=0,dSnap=null;
+function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];changed();panel.sync();updateBar()}
+function demoSet(on){clearInterval(dTimer);dTimer=0;
+ if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=0;demoApply();dTimer=setInterval(()=>{dStep++;demoApply()},Math.max(3,S.demoSec)*1000)}
+ else if(dSnap){const o=JSON.parse(dSnap);dSnap=null;Object.assign(S,o);S.demo=false;FS.demoLabel="";FS.save();changed();panel.sync();updateBar()}
+ else S.demo=false}
+if(S.demo)demoSet(true);
 addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=="Escape")return;if(e.metaKey||e.ctrlKey||e.altKey)return;
  const k=e.key.toLowerCase();
  if(k==="c")showControls();else if(k==="f")fs();else if(k==="p"||k===" "){e.preventDefault();setPaused(!paused)}
- else if(k==="n"||e.key==="ArrowRight")nextStep(1);else if(e.key==="ArrowLeft")nextStep(-1);else if(e.key==="Escape"){setAbout(false);showControls(false)}});
+ else if(k==="d"){demoSet(!S.demo)}else if(k==="n"||e.key==="ArrowRight")nextStep(1);else if(e.key==="ArrowLeft")nextStep(-1);else if(e.key==="Escape"){setAbout(false);showControls(false)}});
 /* go */
 document.body.classList.toggle("bar-off",BAR_OFF);
 root.classList.add("hidden");panel.sync();setStage();renderList();renderLooks();buildBar();
