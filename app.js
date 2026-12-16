@@ -289,7 +289,7 @@ const DSTEPS=[];
 DM.forEach(m=>m[1].forEach((p,k)=>DSTEPS.push([m[0]+" · "+(k+1)+"/3",[p],DT[m[0]][k]])));
 for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?DC[DM[n-1][0]]:["You make another generation.","You copy the copy again, pushing every setting up.","You push every process until the copies break down."][k]]))}
 let dTimer=0,dStep=0,dSnap=null;
-function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
+function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));if(dStep%DSTEPS.length===0)S.seed=1+Math.floor(Math.random()*1e6);S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
 let capT=[];
 function demoCap(st,first){capT.forEach(clearTimeout);capT=[];let c=$("demoCap");if(!st){if(c)c.remove();return}if(!c){c=document.createElement("p");c.id="demoCap";document.body.append(c)}if(first)c.innerHTML="";[...c.children].forEach(x=>x.classList.add("old"));while(c.children.length>=4)c.firstChild.remove();const sn=document.createElement("span");sn.className="s";c.append(sn);
  st[2].split(" ").forEach((t,k)=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";sn.append(w);capT.push(setTimeout(()=>w.classList.add("on"),60+k*80))})}
