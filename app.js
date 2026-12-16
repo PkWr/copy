@@ -253,9 +253,9 @@ $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchang
 const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
 function buildBar(){if(!BAR_UI||bar)return;bar=document.createElement("div");bar.id="touchBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Display controls");
  const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.title=label;b.setAttribute("aria-label",label);b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
- mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbCamera","Photostat","photo_camera",()=>showControls(true,"camera"));mk("tbCopier","Copier","print",()=>showControls(true,"copier"));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
+ mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbDemo","Demo","play_arrow",()=>demoSet(!S.demo));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
  document.body.append(bar);updateBar();showBar()}
-function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbCamera");if(m)m.setAttribute("aria-pressed",String(!!S.cam));const q=$("tbCopier");if(q)q.setAttribute("aria-pressed",String(!!S.pcp))}
+function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbDemo");if(m)m.setAttribute("aria-pressed",String(!!S.demo))}
 function showBar(){if(!bar)return;bar.style.opacity="1";bar.style.pointerEvents="auto";clearTimeout(barT);barT=setTimeout(()=>{if(root.classList.contains("hidden")){bar.style.opacity="0";bar.style.pointerEvents="none"}},3000)}
 addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */
@@ -268,9 +268,17 @@ function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="a
  aboutEl.classList.toggle("is-on",on);aboutEl.querySelector(".start-drawer").classList.toggle("is-open",on)}
 /* keys */
 /* demo: each effect on its own, one at a time, then they start to combine, then loop. Settings are put back when it stops. */
-const DBASE={paste:true,dir:"v",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:false,shuffle:true,hold:900,build:1400};
-const DM=[["Paste-up",{}],["Screen",{hp:40,hpSize:30,hv:100}],["Colour",{duoR:55,duoSh:true,neg:20}],["Acetate",{aceP:45,aceD:70}],["Photostat",{cam:true,camBlur:60,camBulb:60,camCon:70,camGrain:35}],["Photocopier",{pcp:true,pcG:2,pcS:50,pcD:40,pcL:30}],["Motion",{strips:24,randN:true,vari:100,hold:120,build:120}]];
-const DSTEPS=[...DM.map((m,i)=>[m[0],[m[1]]]),...DM.slice(1).map((m,i)=>[DM.slice(0,i+2).map(x=>x[0]).join(" + "),DM.slice(0,i+2).map(x=>x[1])])];
+const DBASE={paste:true,dir:"v",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
+const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20}]],
+["Screen",[{hp:15,hpSize:40,hv:100},{hp:35,hpSize:30,hv:100},{hp:70,hpSize:20,hv:100}]],
+["Colour",[{duoR:20,duoSh:true},{duoR:45,duoSh:true,neg:10},{duoR:80,duoSh:true,neg:30}]],
+["Acetate",[{aceP:20,aceD:40},{aceP:45,aceD:60},{aceP:80,aceD:85,aceTint:true}]],
+["Photostat",[{cam:true,camBlur:25,camBulb:30,camCon:30,camGrain:15},{cam:true,camBlur:50,camBulb:50,camCon:60,camGrain:30},{cam:true,camBlur:80,camBulb:70,camCon:90,camGrain:50}]],
+["Photocopier",[{pcp:true,pcG:1,pcS:20,pcD:15,pcL:15},{pcp:true,pcG:2,pcS:40,pcD:30,pcL:30},{pcp:true,pcG:4,pcS:70,pcD:55,pcL:50}]],
+["Motion",[{strips:12,randN:true,vari:100,hold:600,build:800},{strips:20,randN:true,vari:100,hold:250,build:250},{strips:30,randN:true,vari:100,hold:80,build:80}]]];
+const DSTEPS=[];
+DM.forEach(m=>m[1].forEach((p,k)=>DSTEPS.push([m[0]+" · "+(k+1)+"/3",[p]])));
+for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k])]))}
 let dTimer=0,dStep=0,dSnap=null;
 function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];changed();panel.sync();updateBar()}
 function demoSet(on){clearInterval(dTimer);dTimer=0;
