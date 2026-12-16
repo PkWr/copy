@@ -1494,3 +1494,17 @@ html.show-start #startScreen:has(#startOpen:hover)::before, html.show-start #sta
 #controls .fs-go[aria-pressed="true"] { border-color: var(--cp-accent); color: var(--cp-accent); }
 #controls .fs-ib { flex: 0 0 44px; min-height: 44px; display: grid; place-items: center; border: 1px solid #44484e; border-radius: 10px; background: var(--cp-sunk); color: #cfcfcf; cursor: pointer; padding: 0; }
 #controls .fs-ib:hover { border-color: #5a5e64; color: #fff; }
+
+/* "open" type, as on Spot: a word over the copy icon, white where the picture shows through. It fades as the window opens. */
+#startWord {
+  position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+  font: 400 clamp(18px, 3.2vmin, 30px) / 1 var(--spot-font); letter-spacing: 0.04em; color: #fff;
+  mix-blend-mode: difference; pointer-events: none; transition: opacity 0.35s ease;
+}
+html.show-start #startScreen:has(#startOpen:hover) #startWord, html.show-start #startScreen:has(#startOpen:focus-visible) #startWord { opacity: 0; }
+html:not(.show-start) #startWord { display: none; }
+/* About panel (phones): the same icon, with "open" in it, ink to yellow as on Spot. */
+#startScreen .sa-open {
+  width: 96px; height: 96px; color: #fff; font-size: 16px !important; display: grid; place-items: center;
+}
+#startScreen .sa-open:hover, #startScreen .sa-open:active, #startScreen .sa-open:focus-visible { background: var(--spot-yellow); color: var(--spot-ink); }

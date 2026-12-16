@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fotostat</title>
 <!-- style.css / settings.js / app.js carry a version so a browser never runs a cached old copy. -->
-<link rel="stylesheet" href="style.css?v=0.1.16">
+<link rel="stylesheet" href="style.css?v=0.1.17">
 </head>
 <body>
   <!-- Start screen: a plain visit (no ?stage / ?scene / ?reel … in the
@@ -16,6 +16,7 @@
   <script>if (!location.search && !location.hash) document.documentElement.classList.add("show-start");</script>
   <div id="startScreen">
     <button type="button" id="startOpen" aria-label="Open Fotostat"></button>
+    <span id="startWord" aria-hidden="true">open</span>
         <a class="start-version" id="fsVersion" href="changelog.html" title="Changelog">v0.1</a>
     <!-- Side strip, as on spot.pkwr.co: rolling over (or clicking / tapping) it slides the About panel out; its text is read from about.html (one copy). -->
     <div class="start-drawer" id="startDrawer">
@@ -101,7 +102,7 @@
         box.classList.add("is-short");
         var circle = function () {
           var b = document.createElement("button");
-          b.type = "button"; b.className = "sa-open"; b.setAttribute("aria-label", "Open Fotostat");
+          b.type = "button"; b.className = "sa-open"; b.setAttribute("aria-label", "Open Fotostat"); b.textContent = "open";
           b.addEventListener("click", function () { setAbout(false); open(); });
           return b;
         };
@@ -130,7 +131,7 @@
       });
     })();
   </script>
-  <script src="settings.js?v=0.1.16"></script>
-  <script src="app.js?v=0.1.16"></script>
+  <script src="settings.js?v=0.1.17"></script>
+  <script src="app.js?v=0.1.17"></script>
 </body>
 </html>
