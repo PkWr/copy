@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   const ICONS = {
+    photo_camera: "M160-160q-33 0-56.5-23.5T80-240v-400q0-33 23.5-56.5T160-720h126l74-80h240l74 80h126q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H648l-74-80H386l-74 80H160v400Zm320-100q75 0 127.5-52.5T660-520q0-75-52.5-127.5T480-700q-75 0-127.5 52.5T300-520q0 75 52.5 127.5T480-340Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z",
     photo_library: "M352.31-389.31h367.15L603.23-545.69l-103 132.31L433-496.15l-80.69 106.84Zm-73.85 158.54q-23.53 0-40.61-17.08t-17.08-40.61v-513.85q0-23.53 17.08-40.61T278.46-860h513.85q23.52 0 40.61 17.08Q850-825.84 850-802.31v513.85q0 23.53-17.08 40.61-17.09 17.08-40.61 17.08H278.46Zm0-45.39h513.85q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46v-513.85q0-4.61-3.84-8.46-3.85-3.84-8.46-3.84H278.46q-4.61 0-8.46 3.84-3.85 3.85-3.85 8.46v513.85q0 4.61 3.85 8.46 3.85 3.84 8.46 3.84ZM167.69-120q-23.52 0-40.61-17.08Q110-154.17 110-177.7v-559.22h45.39v559.22q0 4.62 3.84 8.47 3.85 3.84 8.46 3.84h559.23V-120H167.69Zm98.46-694.61v538.45-538.45Z",
     tune: "M440.46-130v-209.23h45.39V-257H830v45.38H485.85V-130h-45.39ZM130-211.62V-257h225.08v45.38H130Zm179.69-164.07v-81.62H130v-45.38h179.69v-82.85h45.39v209.85h-45.39Zm130.77-81.62v-45.38H830v45.38H440.46Zm164.46-163.84V-830h45.39v81.62H830V-703H650.31v81.85h-45.39ZM130-703v-45.38h389.54V-703H130Z",
     spot: "M480-200q-117 0-198.5-81.5T200-480q0-117 81.5-198.5T480-760q117 0 198.5 81.5T760-480q0 117-81.5 198.5T480-200Z",
@@ -27,7 +28,7 @@
   /* ---------- settings ---------- */
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
-    hold: 1500, build: 2500, shuffle: true, seed: 1,
+    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, hold: 1500, build: 2500, shuffle: true, seed: 1,
     dir: "v", strips: 8, randN: false, vari: 60, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 0, hpSize: 10, hv: 0,
     duo: false, duoR: 0, neg: 0, duoSh: false, duoD: 0,
@@ -113,6 +114,23 @@
         R("contrast", "Contrast", 0.3, 2.5, 0.05, "f2"),
         R("sat", "Saturation", 0, 2.5, 0.05, "f2"),
         W("grey", "Greyscale"),
+      ] },
+    ] },
+    { tab: "camera", label: "Camera", icon: "photo_camera", cards: [
+      { card: "Copy camera", sw: "cam", open: true, items: [
+        W("camMono", "Black and white paper"),
+        R("camCon", "Copy contrast", 0, 100, 5, "pct"),
+        R("camGrain", "Toner grain", 0, 100, 5, "off"),
+        { t: "note", text: "A high contrast, grainy copy, like a photostat or photocopy." },
+      ] },
+      { card: "Depth of field", open: true, items: [
+        R("camBlur", "Blur away from focus", 0, 100, 5, "off"),
+        R("camFocus", "Focus plane", 0, 100, 5, "pct"),
+        { t: "note", text: "Every strip sits at a random depth. Strips near the focus plane stay sharp, the rest blur. Turn Camera on above." },
+      ] },
+      { card: "Bright bulbs", open: true, items: [
+        R("camBulb", "Bulb light", 0, 100, 5, "off"),
+        { t: "note", text: "Lamps over the copy board. Near strips blow out to white, far strips fall into the dark, and each strip gets a hot spot of glare." },
       ] },
     ] },
     { tab: "motion", label: "Motion", icon: "timer", cards: [
@@ -217,6 +235,7 @@
       sm("ctrl_ht", S.ht ? "every strip · " + S.htSize : "off");
       sm("ctrl_hp", S.hp ? S.hp + "% of strips" : "off");
       sm("ctrl_duo", S.duo ? "every strip" : S.duoR ? S.duoR + "% of strips" : "off");
+      sm("ctrl_cam", S.cam ? "on" : "off");
       sm("ctrl_hold", S.hold + "ms hold · " + S.build + "ms build");
       sm("ctrl_dir", S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
       const now = root.querySelector("#cpNow");

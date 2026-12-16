@@ -104,7 +104,8 @@ function mkBand(R,horiz,p0,p1,wall,im){
  const r1=R(),r2=R(),ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6),n2=PAL.length;let ch=PAL[ci%n2],cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch];
  const dc=S.duo||pr*100<S.duoR,rn=R();
  const ht=S.ht||r1*100<S.hp,sz=(S.ht?S.htSize:S.hpSize)*(1+S.hv/100*(2*r2-1));
- return{horiz,p0,p1,wall,im,fr,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
+ const cm=S.cam?{d:R(),gx:R(),gy:R()}:null;
+ return{horiz,p0,p1,wall,im,fr,cm,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
 function stepBands(k,n){
  const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=S.dir==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
  for(let w=0;w<secs;w++){
@@ -141,10 +142,24 @@ function duoApply(c,g,b,bw,bh,DUF){
   if(b.sh){const t=mk(bw,bh),tc=t.getContext("2d");tc.fillStyle="#000";tc.fillRect(0,0,bw,bh);tc.filter=FILT()+" grayscale(1)"+DUF+" invert(1)";drawCover(tc,b.im.im,b.fr[0]-(b.horiz?0:b.p0),b.fr[1]-(b.horiz?b.p0:0),b.fr[2],b.fr[3]);tc.filter="none";tc.globalCompositeOperation="multiply";tc.fillStyle=b.sh;tc.fillRect(0,0,bw,bh);g.globalCompositeOperation="lighter";g.drawImage(t,0,0)}
   g.globalCompositeOperation="source-over"}
  else if(b.sh){g.globalCompositeOperation="lighten";g.fillStyle=b.sh;g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}}
+/* copy camera: per-strip depth sets blur and bulb light; contrast and grain make it a copy */
+let GRN=null;
+function camOf(b,bw,bh){const d=b.cm.d,B=S.camBlur/100,bl=Math.abs(d-S.camFocus/100)*B*Math.min(W,H)*.045,
+ lit=1+S.camBulb/100*(.4-.8*d),con=1+S.camCon/100*1.8;
+ return{bl,lit:Math.max(.45,lit),pad:bl>=1?Math.ceil(bl*2.2):0,f:(bl>=.5?` blur(${bl.toFixed(1)}px)`:"")+` brightness(${Math.max(.45,lit).toFixed(3)}) contrast(${con.toFixed(2)})`}}
+function camLight(g,b,bw,bh,cm){
+ if(S.camBulb>0){const r=Math.max(bw,bh)*.75,x=b.cm.gx*bw,y=b.cm.gy*bh,gr=g.createRadialGradient(x,y,0,x,y,r),a=S.camBulb/100*(.75-.5*b.cm.d);
+  gr.addColorStop(0,`rgba(255,255,255,${a.toFixed(3)})`);gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.globalCompositeOperation="lighter";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}
+ if(S.camGrain>0){if(!GRN){GRN=mk(192,192);const q=GRN.getContext("2d"),im=q.createImageData(192,192);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}q.putImageData(im,0,0)}
+  g.globalAlpha=S.camGrain/100*.55;g.globalCompositeOperation="overlay";g.fillStyle=g.createPattern(GRN,"repeat");g.fillRect(0,0,bw,bh);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
 function paintBand(b){
  const bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
- const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;if(HASF)g.filter=FILT()+(b.col?" grayscale(1)"+DUF:"");
- drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
+ const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
+ const cm=S.cam&&b.cm?camOf(b,bw,bh):null;
+ if(HASF)g.filter=FILT()+(b.col||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"");
+ if(cm&&cm.pad>0){const p=cm.pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
+ else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
+ if(cm)camLight(g,b,bw,bh,cm);
  if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
  if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
