@@ -127,7 +127,7 @@ function baseBands(L,n){
  for(let w=0;w<secs;w++)out.push(mkBand(R,false,Math.round(w*W/secs),Math.round((w+1)*W/secs),w,A[p[(wallOff()*w)%n]]));return out}
 /* ---------- render ---------- */
 const FILT=()=>`brightness(${S.bright}) contrast(${S.contrast}) saturate(${S.sat})${S.grey?" grayscale(1)":""}`;
-function pxFilter(c){const g=c.getContext("2d"),d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){let r=a[i]*S.bright,gg=a[i+1]*S.bright,b=a[i+2]*S.bright;r=(r-128)*S.contrast+128;gg=(gg-128)*S.contrast+128;b=(b-128)*S.contrast+128;const l=.299*r+.587*gg+.114*b,k=S.grey?0:S.sat;r=l+(r-l)*k;gg=l+(gg-l)*k;b=l+(b-l)*k;a[i]=r;a[i+1]=gg;a[i+2]=b}g.putImageData(d,0,0)}
+function pxFilter(c,fg,inv){const g=c.getContext("2d"),d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){let r=a[i]*S.bright,gg=a[i+1]*S.bright,b=a[i+2]*S.bright;r=(r-128)*S.contrast+128;gg=(gg-128)*S.contrast+128;b=(b-128)*S.contrast+128;const l=.299*r+.587*gg+.114*b,k=S.grey||fg?0:S.sat;r=l+(r-l)*k;gg=l+(gg-l)*k;b=l+(b-l)*k;if(inv){r=255-Math.max(0,Math.min(255,r));gg=255-Math.max(0,Math.min(255,gg));b=255-Math.max(0,Math.min(255,b))}a[i]=r;a[i+1]=gg;a[i+2]=b}g.putImageData(d,0,0)}
 function drawCover(g,im,fx,fy,fw,fh){const iw=im.width,ih=im.height,s=(S.fit==="cover"?Math.max:Math.min)(fw/iw,fh/ih),dw=iw*s,dh=ih*s;g.drawImage(im,fx+(fw-dw)/2,fy+(fh-dh)/2,dw,dh)}
 function htBand(src,bw,bh,ox,oy,p,gain){
  const out=mk(bw,bh),c=out.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,bw,bh);
@@ -142,7 +142,7 @@ function htBand(src,bw,bh,ox,oy,p,gain){
  c.restore();return out}
 function duoApply(c,g,b,bw,bh,DUF){
  if(b.col){g.globalCompositeOperation="multiply";g.fillStyle=b.col;g.fillRect(0,0,bw,bh);
-  if(b.sh){const t=mk(bw,bh),tc=t.getContext("2d");tc.fillStyle="#000";tc.fillRect(0,0,bw,bh);tc.filter=FILT()+" grayscale(1)"+DUF+" invert(1)";drawCover(tc,b.im.im,b.fr[0]-(b.horiz?0:b.p0),b.fr[1]-(b.horiz?b.p0:0),b.fr[2],b.fr[3]);tc.filter="none";tc.globalCompositeOperation="multiply";tc.fillStyle=b.sh;tc.fillRect(0,0,bw,bh);g.globalCompositeOperation="lighter";g.drawImage(t,0,0)}
+  if(b.sh){const t=mk(bw,bh),tc=t.getContext("2d");tc.fillStyle="#000";tc.fillRect(0,0,bw,bh);tc.filter=FILT()+" grayscale(1)"+DUF+" invert(1)";drawCover(tc,b.im.im,b.fr[0]-(b.horiz?0:b.p0),b.fr[1]-(b.horiz?b.p0:0),b.fr[2],b.fr[3]);tc.filter="none";if(!HASF)pxFilter(t,true,true);tc.globalCompositeOperation="multiply";tc.fillStyle=b.sh;tc.fillRect(0,0,bw,bh);g.globalCompositeOperation="lighter";g.drawImage(t,0,0)}
   g.globalCompositeOperation="source-over"}
  else if(b.sh){g.globalCompositeOperation="lighten";g.fillStyle=b.sh;g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}}
 /* copy camera: per-strip depth sets blur and bulb light; contrast and grain make it a copy */
@@ -172,15 +172,15 @@ function paintBand(b){
  if(HASF)g.filter=FILT()+(b.col||pc||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"")+(pc?pc.f:"");
  if(S.stock.toLowerCase()!=="#000000")g.globalCompositeOperation="multiply";
  if(pad>0){const p=pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
- else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";g.globalCompositeOperation="source-over";
+ else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";g.globalCompositeOperation="source-over";if(!HASF)pxFilter(c,!!(b.col||pc||cm&&S.camMono));
  if(cm)camLight(g,b,bw,bh,cm);
  if(pc)pcMark(g,bw,bh,ox,oy);
  if(b.ac&&b.ac.im&&b.ac.im.im){const o=mk(bw,bh),og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,bw,bh);if(HASF)og.filter="grayscale(1) brightness(1.25) contrast(1.6)";
-  drawCover(og,b.ac.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);og.filter="none";
+  drawCover(og,b.ac.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);og.filter="none";if(!HASF)pxFilter(o,true);
   if(S.aceTint){og.globalCompositeOperation="multiply";og.fillStyle=b.ac.col;og.fillRect(0,0,bw,bh)}
   g.globalCompositeOperation="multiply";g.globalAlpha=S.aceD/100;g.drawImage(o,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
- if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
- if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
+ if(b.col||b.sh)duoApply(c,g,b,bw,bh,DUF);
+ if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
 /* ---------- timeline ---------- */
 let T=0,paused=false,cur=null,dirty=true,ready=false;
