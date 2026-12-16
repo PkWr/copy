@@ -28,10 +28,10 @@
   /* ---------- settings ---------- */
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
-    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, hold: 1500, build: 2500, shuffle: true, seed: 1,
-    dir: "v", strips: 8, randN: false, vari: 60, keep: 35,
-    ht: false, htSize: 10, htBoost: 1.6, hp: 0, hpSize: 10, hv: 0,
-    duo: false, duoR: 0, neg: 0, duoSh: false, duoD: 0,
+    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, hold: 50, build: 50, shuffle: true, seed: 1,
+    dir: "h", strips: 26, randN: true, vari: 100, keep: 35,
+    ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
+    duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: false,
   };
   const DISPLAY = ["stage", "cw", "ch", "preview"];
