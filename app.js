@@ -252,10 +252,10 @@ $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchang
 /* bottom bar, as on Spot (hidden with bar=off and on the Igloo wall) */
 const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
 function buildBar(){if(!BAR_UI||bar)return;bar=document.createElement("div");bar.id="touchBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Display controls");
- const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
+ const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.title=label;b.setAttribute("aria-label",label);b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
  mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbCamera","Photostat","photo_camera",()=>showControls(true,"camera"));mk("tbCopier","Copier","print",()=>showControls(true,"copier"));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
  document.body.append(bar);updateBar();showBar()}
-function updateBar(){if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbCamera");if(m)m.setAttribute("aria-pressed",String(!!S.cam));const q=$("tbCopier");if(q)q.setAttribute("aria-pressed",String(!!S.pcp))}
+function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbCamera");if(m)m.setAttribute("aria-pressed",String(!!S.cam));const q=$("tbCopier");if(q)q.setAttribute("aria-pressed",String(!!S.pcp))}
 function showBar(){if(!bar)return;bar.style.opacity="1";bar.style.pointerEvents="auto";clearTimeout(barT);barT=setTimeout(()=>{if(root.classList.contains("hidden")){bar.style.opacity="0";bar.style.pointerEvents="none"}},3000)}
 addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */

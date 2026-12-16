@@ -1508,3 +1508,14 @@ html:not(.show-start) #startWord { display: none; }
   width: 96px; height: 96px; color: #fff; font-size: 16px !important; display: grid; place-items: center;
 }
 #startScreen .sa-open:hover, #startScreen .sa-open:active, #startScreen .sa-open:focus-visible { background: var(--spot-yellow); color: var(--spot-ink); }
+
+/* Bottom bar: five buttons no longer fit a phone, so below 540px it is icons only (labels stay as tooltips and for screen readers).
+   On a laptop with the control panel open it sits in the space left of the panel, not under it. */
+@media (max-width: 540px) {
+  #touchBar button span { display: none; }
+  #touchBar button { padding: 8px 12px; }
+  #touchBar button svg { width: 20px; height: 20px; }
+}
+@media (min-width: 901px) and (pointer: fine) {
+  body.panel-open #touchBar { display: flex !important; left: calc((100vw - 400px) / 2); }
+}
