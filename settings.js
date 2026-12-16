@@ -29,7 +29,7 @@
   /* ---------- settings ---------- */
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
-    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
+    cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
@@ -99,7 +99,16 @@
         { t: "note", text: "Used when Halftone above is off. Random dot size also applies to the halftone on every strip." },
       ] },
     ] },
-    { tab: "colour", label: "Colour", icon: "palette", cards: [
+    { tab: "colour", label: "Stock", icon: "palette", cards: [
+      { card: "Paper stock", open: true, items: [
+        SEL("stock", "Surface", [["#000000", "Black"], ["#f4f2ee", "Cream"], ["#d8d2c4", "Newsprint"], ["#ffffff", "White"], ["#ffe100", "Yellow"], ["#d7261e", "Red"], ["#1f4fd8", "Blue"], ["#f2a7c3", "Pink"]]),
+        { t: "note", text: "The paper everything is pasted onto. It shows behind strips when Fit is letterbox, and when there are no pictures." },
+      ] },
+      { card: "Acetate", open: true, items: [
+        R("aceP", "Strips under acetate", 0, 100, 5, "off"),
+        R("aceD", "Density", 10, 100, 5, "pct"),
+        { t: "note", text: "Coloured acetate laid over a strip, like gel or rubylith: the picture shows through, tinted by a palette colour." },
+      ] },
       { card: "Duotone", sw: "duo", open: true, items: [
         W("duoSh", "Shadow colour too"),
         R("duoD", "Softer contrast", 0, 100, 5, "pct"),

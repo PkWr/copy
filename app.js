@@ -104,8 +104,8 @@ function mkBand(R,horiz,p0,p1,wall,im){
  const r1=R(),r2=R(),ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6),n2=PAL.length;let ch=PAL[ci%n2],cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch];
  const dc=S.duo||pr*100<S.duoR,rn=R();
  const ht=S.ht||r1*100<S.hp,sz=(S.ht?S.htSize:S.hpSize)*(1+S.hv/100*(2*r2-1));
- const cm=S.cam?{d:R(),gx:R(),gy:R()}:null;
- return{horiz,p0,p1,wall,im,fr,cm,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
+ const cm=S.cam?{d:R(),gx:R(),gy:R()}:null,ac=S.aceP>0&&R()*100<S.aceP?PAL[Math.floor(R()*PAL.length)]:null;
+ return{horiz,p0,p1,wall,im,fr,cm,ac,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
 function stepBands(k,n){
  const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=S.dir==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
  for(let w=0;w<secs;w++){
@@ -164,13 +164,14 @@ function pcMark(g,bw,bh,ox,oy){
  if(S.pcL>0){const lg=g.createLinearGradient(-ox,0,-ox+W*.16,0);lg.addColorStop(0,`rgba(0,0,0,${(S.pcL/100*.85).toFixed(3)})`);lg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=lg;g.fillRect(0,0,bw,bh)}}
 function paintBand(b){
  const bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
- const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
+ const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle=S.stock;g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
  const cm=S.cam&&b.cm?camOf(b,bw,bh):null,pc=S.pcp?pcOf():null,pad=Math.max(cm?cm.pad:0,pc?pc.pad:0);
  if(HASF)g.filter=FILT()+(b.col||pc||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"")+(pc?pc.f:"");
  if(pad>0){const p=pad,pc=mk(bw+2*p,bh+2*p),pg=pc.getContext("2d");if(HASF)pg.filter=g.filter;drawCover(pg,b.im.im,b.fr[0]-ox+p,b.fr[1]-oy+p,b.fr[2],b.fr[3]);pg.filter="none";g.drawImage(pc,p,p,bw,bh,0,0,bw,bh)}
  else drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
  if(cm)camLight(g,b,bw,bh,cm);
  if(pc)pcMark(g,bw,bh,ox,oy);
+ if(b.ac){g.globalCompositeOperation="multiply";g.globalAlpha=S.aceD/100;g.fillStyle=b.ac;g.fillRect(0,0,bw,bh);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
  if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
  if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
@@ -178,7 +179,7 @@ function paintBand(b){
 let T=0,paused=false,cur=null,dirty=true,ready=false;
 const tmg=()=>S.dir==="off"?{H:0,Tm:1,cyc:Math.max(300,S.hold)}:{H:S.hold,Tm:S.build,cyc:S.hold+S.build};
 function resetTo(s){
- const A=act(),n=A.length;cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#000";cx.fillRect(0,0,W,H);cur=null;dirty=false;
+ const A=act(),n=A.length;cx.setTransform(1,0,0,1,0,0);cx.fillStyle=S.stock;cx.fillRect(0,0,W,H);cur=null;dirty=false;
  if(!n){cur={k:s,bands:[],i:0,single:true};return}
  const L=Math.floor(s/n);baseBands(L,n).forEach(paintBand);
  if(n<2){cur={k:s,bands:[],i:0,single:true};return}
