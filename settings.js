@@ -73,7 +73,7 @@
   const W = (k, label) => ({ t: "switch", k, label });
   const SEL = (k, label, opts, when) => ({ t: "select", k, label, opts, when });
   const LAYOUT = [
-    { tab: "strips", label: "Strips", icon: "layers", cards: [
+    { tab: "strips", label: "Paste-up", icon: "layers", cards: [
       { card: "Strips", open: true, items: [
         SEL("dir", "Direction", [["v", "Vertical"], ["h", "Horizontal"], ["off", "Off (whole image)"]]),
         R("strips", "Strips (per wall on the Igloo)", 2, 40, 1),
@@ -86,7 +86,7 @@
         { t: "note", text: "Strips are built wall by wall, so none crosses a join." },
       ] },
     ] },
-    { tab: "dots", label: "Dots", icon: "scatter_plot", cards: [
+    { tab: "dots", label: "Screen", icon: "scatter_plot", cards: [
       { card: "Halftone", sw: "ht", open: true, items: [
         R("htSize", "Dot size", 3, 40, 1),
         R("htBoost", "Dot boost", 0.8, 2.5, 0.1, "x"),
