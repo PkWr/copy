@@ -102,8 +102,9 @@ function imgFor(k,w,n){const A=act(),L=Math.floor(k/n),j=k%n,pos=j+1,off=wallOff
 function mkBand(R,horiz,p0,p1,wall,im){
  const w=perWall()?wall:0,fr=perWall()?[wall*W/SEAMS,0,W/SEAMS,H]:[0,0,W,H];
  const r1=R(),r2=R(),ci=Math.floor(R()*1e6),pr=R(),si=Math.floor(R()*1e6),n2=PAL.length;let ch=PAL[ci%n2],cs=PAL[(ci%n2+1+si%(n2-1))%n2];if(lum(cs)>lum(ch))[ch,cs]=[cs,ch];
+ const dc=S.duo||pr*100<S.duoR,rn=R();
  const ht=S.ht||r1*100<S.hp,sz=(S.ht?S.htSize:S.hpSize)*(1+S.hv/100*(2*r2-1));
- return{horiz,p0,p1,wall,im,fr,col:S.duo&&pr*100<S.duoP?ch:null,sh:S.duo&&S.duoSh?cs:null,ht,sz:Math.max(1,sz),at:0}}
+ return{horiz,p0,p1,wall,im,fr,col:dc?ch:null,sh:dc&&S.duoSh?cs:null,neg:rn*100<S.neg,ht,sz:Math.max(1,sz),at:0}}
 function stepBands(k,n){
  const last=k%n===n-1,R=rngS(S.seed*104729+k*977+13),horiz=S.dir==="h",secs=(!horiz&&SEAMS>1)?SEAMS:1,len=horiz?H:W,sl=len/secs,all=[];
  for(let w=0;w<secs;w++){
@@ -144,7 +145,8 @@ function paintBand(b){
  const bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
  const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;if(HASF)g.filter=FILT()+(b.col?" grayscale(1)"+DUF:"");
  drawCover(g,b.im.im,b.fr[0]-ox,b.fr[1]-oy,b.fr[2],b.fr[3]);g.filter="none";
- if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);if(!HASF)pxFilter(c);
+ if(HASF&&(b.col||b.sh))duoApply(c,g,b,bw,bh,DUF);
+ if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}if(!HASF)pxFilter(c);
  cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
 /* ---------- timeline ---------- */
 let T=0,paused=false,cur=null,dirty=true,ready=false;

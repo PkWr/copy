@@ -30,7 +30,7 @@
     hold: 1500, build: 2500, shuffle: true, seed: 1,
     dir: "v", strips: 8, randN: false, vari: 60, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 0, hpSize: 10, hv: 0,
-    duo: false, duoP: 100, duoSh: false, duoD: 0,
+    duo: false, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: false,
   };
   const DISPLAY = ["stage", "cw", "ch", "preview"];
@@ -97,9 +97,14 @@
     ] },
     { tab: "colour", label: "Colour", icon: "palette", cards: [
       { card: "Duotone", sw: "duo", open: true, items: [
-        R("duoP", "Strips in colour", 0, 100, 5, "pct"),
         W("duoSh", "Shadow colour too"),
         R("duoD", "Softer contrast", 0, 100, 5, "pct"),
+        { t: "note", text: "A palette colour on every strip. Shadow colour and softer contrast apply to any duotone strip." },
+      ] },
+      { card: "Random strips", open: true, items: [
+        R("duoR", "Strips in duotone", 0, 100, 5, "off"),
+        R("neg", "Negative strips", 0, 100, 5, "off"),
+        { t: "note", text: "Strips in duotone is used when Duotone above is off. Negative strips are inverted, with or without colour." },
       ] },
       { card: "Image", open: true, items: [
         SEL("fit", "Fit", [["cover", "Fill (crop)"], ["contain", "Fit (letterbox)"]]),
@@ -210,11 +215,11 @@
       const sm = (id, t) => { const c = root.querySelector(`#${id}`); const s = c && c.closest(".cp-card").querySelector(".cp-card-toggle small"); if (s) s.textContent = t; };
       sm("ctrl_ht", S.ht ? "every strip · " + S.htSize : "off");
       sm("ctrl_hp", S.hp ? S.hp + "% of strips" : "off");
-      sm("ctrl_duo", S.duo ? S.duoP + "% of strips" : "off");
+      sm("ctrl_duo", S.duo ? "every strip" : S.duoR ? S.duoR + "% of strips" : "off");
       sm("ctrl_hold", (S.hold / 1000).toFixed(1) + "s hold · " + (S.build / 1000).toFixed(1) + "s build");
       sm("ctrl_dir", S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical" : "horizontal") + " · " + S.strips);
       const now = root.querySelector("#cpNow");
-      if (now) now.textContent = [S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo ? "duotone" : "colour"].join(" · ");
+      if (now) now.textContent = [S.dir === "off" ? "whole image" : (S.dir === "v" ? "vertical " : "horizontal ") + S.strips + " strips", S.ht ? "halftone" : S.hp ? "random halftone" : "no dots", S.duo || S.duoR ? "duotone" : "colour"].join(" · ");
     }
     root.querySelectorAll(".cp-body input[type=number]").forEach((el) => {
       el.addEventListener("input", () => { const v = +el.value; if (v >= 64) { S[el.id === "fsCw" ? "cw" : "ch"] = v; save(); hooks.changed("stage"); } });
