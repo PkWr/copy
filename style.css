@@ -1453,6 +1453,33 @@ body.bar-off #touchBar { display: none; }
 #controls .fs-two .cp-text { width: 50%; }
 #controls .cp-text { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--cp-line-strong); border-radius: 10px; background: var(--cp-sunk); color: var(--cp-text); font-size: 14px; }
 
-/* Start circle holds the copy icon (two pages) instead of the word "open". */
-#startOpen, .sa-open { display: inline-flex; align-items: center; justify-content: center; }
-#startOpen svg { display: block; }
+/* Start page: no circle. The copy icon (two pages) is the shape itself: a light
+   page-pair on black; on hover the pages turn clear and open a window onto the
+   app running behind. The black is a full-screen layer with the icon cut out. */
+#startScreen {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='%23fff'/%3E%3Crect x='28' y='20' width='58' height='76' rx='9' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='12' y='4' width='58' height='76' rx='8' fill='%23000' mask='url(%23m)'/%3E%3Crect x='34' y='26' width='52' height='70' rx='6' fill='%23000'/%3E%3C/svg%3E");
+  --sz: clamp(140px, 26vmin, 260px);
+}
+html.show-start #startScreen::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; background: #000;
+  -webkit-mask-image: linear-gradient(#000 0 0), var(--ic); mask-image: linear-gradient(#000 0 0), var(--ic);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0, center; mask-position: 0 0, center;
+  -webkit-mask-size: 100% 100%, var(--sz) var(--sz); mask-size: 100% 100%, var(--sz) var(--sz);
+  transition: -webkit-mask-size 0.6s cubic-bezier(.2, .7, .2, 1), mask-size 0.6s cubic-bezier(.2, .7, .2, 1);
+}
+html.show-start #startScreen:has(#startOpen:hover)::before, html.show-start #startScreen:has(#startOpen:focus-visible)::before {
+  -webkit-mask-size: 100% 100%, calc(var(--sz) * 2) calc(var(--sz) * 2); mask-size: 100% 100%, calc(var(--sz) * 2) calc(var(--sz) * 2);
+}
+#startOpen {
+  position: relative; z-index: 1; width: var(--sz); height: var(--sz); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0;
+  background: #ececec; box-shadow: none !important; color: transparent;
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+}
+#startOpen:hover, #startOpen:focus-visible { background: transparent; transform: scale(2); }
+#startScreen .sa-open {
+  width: 80px; height: 80px; border-radius: 0; background: var(--spot-ink); color: transparent;
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+}
+#startScreen .sa-open:hover, #startScreen .sa-open:active, #startScreen .sa-open:focus-visible { background: var(--spot-yellow); color: transparent; }
