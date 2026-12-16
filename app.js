@@ -276,22 +276,22 @@ const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20}]],
 ["Photostat",[{cam:true,camBlur:25,camBulb:30,camCon:30,camGrain:15},{cam:true,camBlur:50,camBulb:50,camCon:60,camGrain:30},{cam:true,camBlur:80,camBulb:70,camCon:90,camGrain:50}]],
 ["Photocopier",[{pcp:true,pcG:1,pcS:20,pcD:15,pcL:15},{pcp:true,pcG:2,pcS:40,pcD:30,pcL:30},{pcp:true,pcG:4,pcS:70,pcD:55,pcL:50}]],
 ["Motion",[{strips:12,randN:true,vari:100,hold:600,build:800},{strips:20,randN:true,vari:100,hold:250,build:250},{strips:30,randN:true,vari:100,hold:80,build:80}]]];
-const DT={"Paste-up":["Cut the image into a few wide strips and lay them over each other.","More strips, each from a different image. The collage starts to build.","Many thin strips. The images are almost impossible to tell apart."],
-"Screen":["A few strips are screened into halftone dots.","More dots, smaller. Tone becomes pattern.","Dense small dots across most strips."],
-"Colour":["A few strips flip to two-colour duotone.","More duotone, and the odd strip goes negative.","Most strips recoloured, with negatives. Light becomes dark."],
-"Acetate":["A second image is laid over a few strips, like a sheet of acetate.","More overlays, stronger.","Heavy overlays, tinted, images printing through each other."],
-"Photostat":["A copy camera adds soft focus and a little grain.","Shallower focus, brighter bulbs, harder contrast.","Deep blur, burnt highlights and heavy grain."],
-"Photocopier":["One pass through the copier: a little toner speckle.","Copies of copies. Streaks and shadow appear.","Four generations deep. The image starts to break up."],
-"Motion":["The collage rebuilds slowly.","Faster, with more strips each time.","Rebuilding almost faster than you can read it."]};
+const DT={"Paste-up":["You cut the image into three wide strips and lay them over one another.","You cut more strips, from different images, and paste them down in layers.","You keep cutting until the strips are thin and the images can no longer be told apart."],
+"Screen":["You screen a few of the strips into halftone dots.","You screen more of them, with finer dots, until tone becomes pattern.","You screen almost every strip, packing the dots in close."],
+"Colour":["You flip a few strips to two colours.","You recolour more strips and print the odd one as a negative.","You recolour most of them and print many as negatives, so light turns to dark."],
+"Acetate":["You lay a second image over a few strips, like a sheet of acetate.","You lay on more sheets and let them show through.","You stack heavy, tinted sheets until the images print through each other."],
+"Photostat":["You shoot the collage on the copy camera, soft and a little grainy.","You open the lens wider and turn the bulbs up, so focus falls away and contrast hardens.","You push it until the blur is deep, the highlights burn out and the grain takes over."],
+"Photocopier":["You pass it once through the photocopier and pick up a little toner speckle.","You copy the copy, and streaks and shadow creep in.","You copy the copies four generations deep, until the image starts to break up."],
+"Motion":["You put it on screen and let the collage rebuild, slowly.","You speed it up and add strips on each pass.","You push it until it rebuilds faster than you can read it."]};
+const DC={"Screen":"You take the paste-up and screen it into dots.","Colour":"You recolour the screened strips, some flipped to negative.","Acetate":"You lay acetate over the top.","Photostat":"You shoot the lot on the copy camera.","Photocopier":"You run the photostat through the photocopier.","Motion":"You put it all in motion."};
 const DSTEPS=[];
 DM.forEach(m=>m[1].forEach((p,k)=>DSTEPS.push([m[0]+" · "+(k+1)+"/3",[p],DT[m[0]][k]])));
-for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?"Adding "+DM[n-1][0].toLowerCase()+". "+DT[DM[n-1][0]][1]:["Everything together, gently.","Everything together, harder.","Everything together at full strength."][k]]))}
+for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?DC[DM[n-1][0]]:["You turn everything up a little.","You turn it all up further.","You push every process to the limit."][k]]))}
 let dTimer=0,dStep=0,dSnap=null;
-function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];demoCap(st);changed();panel.sync();updateBar()}
+function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
 let capT=[];
-function demoCap(st){capT.forEach(clearTimeout);capT=[];let c=$("demoCap");if(!st){if(c)c.remove();return}if(!c){c=document.createElement("div");c.id="demoCap";document.body.append(c)}c.className="";c.innerHTML="";const a=document.createElement("b"),b=document.createElement("span");a.className="w";a.textContent=st[0];c.append(a,b);const ws=st[2].split(" ").map(t=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";b.append(w);return w});
- const all=[a,...ws];all.forEach((w,k)=>capT.push(setTimeout(()=>w.classList.add("on"),60+k*70)));
- capT.push(setTimeout(()=>c.classList.add("mute"),300+all.length*70+1500))}
+function demoCap(st,first){capT.forEach(clearTimeout);capT=[];let c=$("demoCap");if(!st){if(c)c.remove();return}if(!c){c=document.createElement("p");c.id="demoCap";document.body.append(c)}if(first)c.innerHTML="";[...c.children].forEach(x=>x.classList.add("old"));while(c.children.length>=4)c.firstChild.remove();const sn=document.createElement("span");sn.className="s";c.append(sn);
+ st[2].split(" ").forEach((t,k)=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";sn.append(w);capT.push(setTimeout(()=>w.classList.add("on"),60+k*80))})}
 function demoSet(on){clearInterval(dTimer);dTimer=0;
  if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=0;demoApply();dTimer=setInterval(()=>{dStep++;demoApply()},Math.max(3,S.demoSec)*1000)}
  else if(dSnap){const o=JSON.parse(dSnap);dSnap=null;Object.assign(S,o);S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
