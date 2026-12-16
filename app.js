@@ -284,17 +284,20 @@ const DT={"Paste-up":["You make three wide cuts and paste the strips down, one o
 "Photostat":["You shoot it on the copy camera, soft at the edges with a little grain.","You open the lens and bring the bulbs up, so depth falls away and contrast hardens.","You overexpose it until the highlights burn out and the grain takes over."],
 "Photocopier":["You lay it on the platen and take one pass, leaving a little toner speckle.","You copy the copy, and drum streaks and lid shadow creep in.","You copy the copies four generations deep, until the toner breaks up."],
 "Motion":["You put the copies on screen and let the paste-up rebuild, slowly.","You speed it up and add strips on each pass.","You push it until it rebuilds faster than you can read it."]};
+DT.Default=["You settle on the copy you will keep."];
 const DC={"Screen":"You screen the paste-up into dots.","Colour":"You copy it onto coloured stock, some strips reversed.","Acetate":"You lay acetate over the copies.","Photostat":"You shoot the lot on the copy camera.","Photocopier":"You pass it through the photocopier.","Motion":"You put the copies in motion."};
 const DSTEPS=[];
 DM.forEach(m=>m[1].forEach((p,k)=>DSTEPS.push([m[0]+" · "+(k+1)+"/3",[p],DT[m[0]][k]])));
 for(let n=2;n<=DM.length;n++){const nm=DM.slice(0,n).map(x=>x[0]).join(" + ");const st=n<DM.length?[1]:[0,1,2];st.forEach(k=>DSTEPS.push([nm+(n<DM.length?"":" · "+(k+1)+"/3"),DM.slice(0,n).map(m=>m[1][k]),n<DM.length?DC[DM[n-1][0]]:["You make another generation.","You copy the copy again, pushing every setting up.","You push every process until the copies break down."][k]]))}
+DSTEPS.push(["Default",[],DT.Default[0],true]);
 let dTimer=0,dStep=0,dSnap=null;
-function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));if(dStep%DSTEPS.length===0)S.seed=1+Math.floor(Math.random()*1e6);S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
+function demoApply(){const st=DSTEPS[dStep%DSTEPS.length];Object.assign(S,DBASE);st[1].forEach(p=>Object.assign(S,p));if(st[3])for(const k in DEF)if(!DISPLAY.includes(k)&&k!=="seed")S[k]=DEF[k];if(dStep%DSTEPS.length===0)S.seed=1+Math.floor(Math.random()*1e6);S.demo=true;FS.demoLabel=st[0];demoCap(st,dStep%DSTEPS.length===0);changed();panel.sync();updateBar()}
 let capT=[];
 function demoCap(st,first){capT.forEach(clearTimeout);capT=[];let c=$("demoCap");if(!st){if(c)c.remove();return}if(!c){c=document.createElement("p");c.id="demoCap";document.body.append(c)}if(first)c.innerHTML="";[...c.children].forEach(x=>x.classList.add("old"));while(c.children.length>=4)c.firstChild.remove();const sn=document.createElement("span");sn.className="s";c.append(sn);
  st[2].split(" ").forEach((t,k)=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";sn.append(w);capT.push(setTimeout(()=>w.classList.add("on"),60+k*80))})}
+function demoEnd(){clearInterval(dTimer);dTimer=0;dSnap=null;S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
 function demoSet(on){clearInterval(dTimer);dTimer=0;
- if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=0;demoApply();dTimer=setInterval(()=>{dStep++;demoApply()},Math.max(3,S.demoSec)*1000)}
+ if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=0;demoApply();dTimer=setInterval(()=>{dStep++;if(dStep>=DSTEPS.length)demoEnd();else demoApply()},Math.max(3,S.demoSec)*1000)}
  else if(dSnap){const o=JSON.parse(dSnap);dSnap=null;Object.assign(S,o);S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
  else S.demo=false}
 if(S.demo)demoSet(true);
