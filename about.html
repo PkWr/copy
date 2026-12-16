@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Fotostat</title>
+<style>
+  @font-face { font-family: "IBM Plex Mono"; font-style: italic; font-weight: 300; font-display: swap; src: url("vendor/fonts/ibm-plex-mono-latin-300-italic.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-style: italic; font-weight: 400; font-display: swap; src: url("vendor/fonts/ibm-plex-mono-latin-400-italic.woff2") format("woff2"); }
+  :root { --ink: #111; --paper: #f4f2ee; --muted: #6b6862; --rule: #d9d5ce; --yellow: #ffe100; --font: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { font-synthesis: none; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-style: italic; -webkit-font-smoothing: antialiased; }
+  h1, h2, strong, b { font-weight: 400; }
+  main { max-width: 620px; margin: 0 auto; padding: 56px 24px 72px; }
+  .eyebrow, h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1; letter-spacing: -0.03em; font-weight: 300; margin: 0 0 12px; }
+  .subtitle { margin: 0 0 40px; color: var(--muted); font-size: 14px; }
+  section { margin: 0 0 32px; }
+  p { margin: 0 0 1em; font-size: 14px; line-height: 1.6; }
+  p.note { font-size: 12px; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); font-size: 13px; }
+  li { padding: 9px 0; border-bottom: 1px solid var(--rule); line-height: 1.5; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { background: var(--yellow); outline: none; }
+  a[target="_blank"]::after { content: " \2197"; }
+  footer { margin-top: 48px; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">About</p>
+  <h1>Fotostat</h1>
+  <p class="subtitle">Layered strips, halftone dots and duotone, for any screen. By Patrick Walker</p>
+
+  <section>
+    <h2>Summary</h2>
+    <p>Fotostat shows your own images as strips that build up over each other, with halftone dots and duotone colour, in the browser. It fills a laptop window, a phone, a custom size or the six walls of the Igloo, and shows no text or branding on the picture.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p>Add images or a folder, or drop them on the page. They stay in your browser and are never uploaded. With none added, Fotostat shows the demo images from Spot.</p>
+    <p>Strips, dots, colour and timing are set in Controls (C). A look can be saved by name, exported as a file, or copied as a display link that carries the look and the screen size.</p>
+  </section>
+
+  <section>
+    <h2>Screens</h2>
+    <ul>
+      <li>Fit this window, sized to the browser.</li>
+      <li>Phone, 1080 × 1920.</li>
+      <li>Igloo, 11520 × 1038: six 1920-wide walls as one wide page. Strips are built wall by wall so none crosses a join.</li>
+      <li>Custom, any width and height, for example <code>?stage=3840x2160</code>.</li>
+      <li><code>?bar=off</code> hides the bar and the panel for a clean screen. <code>?preview</code> pans across a wide stage on a laptop.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Credits</h2>
+    <ul>
+      <li>Built from the strip and halftone engine of Jeff, made for the 2026 Echoes, Now, Next exhibition.</li>
+      <li>Screen sizes, controls and look follow <a href="https://spot.pkwr.co" target="_blank" rel="noopener">Spot</a>.</li>
+      <li>Type: IBM Plex Mono (SIL Open Font Licence).</li>
+    </ul>
+  </section>
+
+  <footer><span>© 2026 pkwr</span><a href="index.html">Open Fotostat</a></footer>
+</main>
+</body>
+</html>
