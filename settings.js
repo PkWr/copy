@@ -41,7 +41,7 @@
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
   const P = new URLSearchParams(location.search);
-  if (P.has("build")) { S.demo = true; const n = +P.get("build"); if (n >= 3 && n <= 60) S.demoSec = n; }
+  if (P.has("build")) { S.demo = true; const n = +P.get("build"); S.demoSec = n >= 1 && n <= 60 ? n : 3; }
   if (P.has("demo")) { S.demo = !["0", "false", "off"].includes(P.get("demo")); const n = +P.get("demo"); if (n >= 3 && n <= 60) S.demoSec = n; }
   let urlStage = false;
   if (P.get("stage")) {

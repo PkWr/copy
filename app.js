@@ -244,7 +244,7 @@ $("fsAdd").onclick=()=>$("fi").click();$("fsFolder").onclick=()=>$("fd").click()
 $("fsReroll").onclick=()=>{S.seed++;FS.save();changed()};$("fsFull").onclick=fs;
 $("fsLink").onclick=()=>{const b=$("fsLink"),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const s=u.toString()+"#look="+FS.b64e(FS.lookOf());
  (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy display link",1500)},()=>prompt("Copy this link",s))};
-const dLink=(id,key,label)=>{$(id).onclick=()=>{const b=$(id),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set(key,S.demoSec);u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const t=u.toString();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent=label,1500)},()=>prompt("Copy this link",t))}};
+const dLink=(id,key,label)=>{$(id).onclick=()=>{const b=$(id),u=new URL(location.href);u.search="";u.hash="";u.searchParams.set(key,key==="build"?3:S.demoSec);u.searchParams.set("stage",S.stage==="custom"?S.cw+"x"+S.ch:S.stage);if(S.preview)u.searchParams.set("preview","1");u.searchParams.set("bar","off");const t=u.toString();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent=label,1500)},()=>prompt("Copy this link",t))}};
 dLink("fsDemoLink","demo","Copy demo link");dLink("fsBuildLink","build","Copy build link");
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
 $("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({copy:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
@@ -299,7 +299,7 @@ function demoCap(st,first){capT.forEach(clearTimeout);capT=[];let c=$("demoCap")
  st[2].split(" ").forEach((t,k)=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";sn.append(w);capT.push(setTimeout(()=>w.classList.add("on"),60+k*80))})}
 function demoEnd(){clearInterval(dTimer);dTimer=0;dSnap=null;S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
 function demoSet(on){clearInterval(dTimer);dTimer=0;
- if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=dBeg=dFirst;dFirst=0;demoApply();dTimer=setInterval(()=>{dStep++;if(dStep>=DSTEPS.length)demoEnd();else demoApply()},Math.max(3,S.demoSec)*1000)}
+ if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=dBeg=dFirst;dFirst=0;demoApply();dTimer=setInterval(()=>{dStep++;if(dStep>=DSTEPS.length)demoEnd();else demoApply()},Math.max(1,S.demoSec)*1000)}
  else if(dSnap){const o=JSON.parse(dSnap);dSnap=null;Object.assign(S,o);S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
  else S.demo=false}
 if(S.demo)demoSet(true);
