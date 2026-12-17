@@ -73,7 +73,7 @@ async function addFiles(files){
 async function loadAll(){
  let rows=[];try{rows=await dbDo("readonly",s=>s.getAll())}catch(e){}
  for(const r of rows||[]){try{const it=await makeItem(r.blob,r.name,r.on,r.id);delete it.blob;items.push(it)}catch(e){}}
- renderList();changed();if(!items.length)loadDemo()}
+ renderList();changed();if(!items.length)await Promise.race([loadDemo(),new Promise(r=>setTimeout(r,6000))])}
 /* Spot's demo images are the fallback until you add your own (loaded from spot.pkwr.co, never stored here) */
 const DEMO_BASE="https://spot.pkwr.co/assets/demo/demo-",DEMO_MAX=24;let demoTried=false;
 async function loadDemo(){if(demoTried)return;demoTried=true;
