@@ -30,14 +30,14 @@
 
   /* ---------- settings ---------- */
   const DEF = {
-    exFmt: "png", stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
+    exFmt: "png", exPre: "4k", stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
     demo: false, demoSec: 3, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, wob: true, wobAmt: 1.2, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: true,
   };
-  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt"];
+  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt", "exPre"];
   const S = { ...DEF };
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
@@ -183,14 +183,10 @@
     ] },
     { tab: "export", label: "Export", icon: "download", group: true, cards: [
       { card: "Save a still", open: true, items: [
+        SEL("exPre", "Format", [["4k", "4K portrait display · 2160×3840"], ["insta", "Instagram post · 1080×1350 (4:5)"], ["story", "Instagram story / reel · 1080×1920"], ["square", "Instagram square · 1080×1080"], ["hd", "HD landscape 16:9 · 1920×1080"], ["screen", "This screen · current size"]]),
         SEL("exFmt", "File", [["png", "PNG"], ["jpg", "JPG (smaller)"]]),
-        { t: "note", text: "Instagram" },
-        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="1080x1350" data-n="instagram-4x5">Post 4:5 · 1080×1350</button><button type="button" class="cp-btn" data-ex="1080x1080" data-n="instagram-square">Square · 1080×1080</button><button type="button" class="cp-btn" data-ex="1080x1920" data-n="instagram-story">Story or Reel 9:16 · 1080×1920</button></div>` },
-        { t: "note", text: "16:9" },
-        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="1920x1080" data-n="16x9-hd">HD · 1920×1080</button><button type="button" class="cp-btn" data-ex="3840x2160" data-n="16x9-4k">4K · 3840×2160</button></div>` },
-        { t: "note", text: "This screen" },
-        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="cur" data-n="screen">Current screen size</button></div>` },
-        { t: "note", text: "Saves the picture as it is on screen now, redrawn at the chosen size. Pause first (Space) to keep a frame you like." },
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsExp">Save still</button></div>` },
+        { t: "note", text: "Saves the picture as it is on screen now, redrawn at the chosen size. The sizes match the Post Flat tool. Pause first (Space) to keep a frame you like." },
       ] },
     ] },
     { tab: "show", label: "Show", icon: "slideshow", group: true, cards: [

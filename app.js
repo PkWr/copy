@@ -264,7 +264,8 @@ function exportStill(sz,name){if(!ready)return;let w=W,h=H;if(sz!=="cur")[w,h]=s
  const o=[W,H,SEAMS];let c;W=w;H=h;if(sz!=="cur")SEAMS=1;cv.width=w;cv.height=h;
  try{const s=Math.floor(T/tmg().cyc);resetTo(Math.max(0,s));popTo(1);c=mk(w,h);c.getContext("2d").drawImage(cv,0,0)}finally{[W,H,SEAMS]=o;setStage()}
  const jpg=S.exFmt==="jpg";c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=`copy-${name}-${w}x${h}.${jpg?"jpg":"png"}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},jpg?"image/jpeg":"image/png",.92)}
-document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>exportStill(b.dataset.ex,b.dataset.n));
+const EXP={"4k":[2160,3840,"4k-display"],insta:[1080,1350,"post"],story:[1080,1920,"story"],square:[1080,1080,"square"],hd:[1920,1080,"hd-16x9"],screen:[0,0,"screen"]};
+$("fsExp").onclick=()=>{const p=EXP[S.exPre]||EXP["4k"];exportStill(p[0]?p[0]+"x"+p[1]:"cur",p[2])};
 let rst=0;$("fsReset").onclick=()=>{const b=$("fsReset");if(!rst){b.textContent="Sure?";rst=setTimeout(()=>{rst=0;b.textContent="Reset"},4000);return}clearTimeout(rst);rst=0;b.textContent="Reset";if(S.demo)demoSet(false);for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];curLook="";FS.save();panel.sync();changed();updateBar();renderLooks()};
 $("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};
 $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchange=e=>{addFiles(e.target.files);e.target.value=""};
