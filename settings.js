@@ -5,6 +5,7 @@
   const ICONS = {
     print: "M640-640v-120H320v120h-80v-200h480v200h-80Zm-480 80h640-640Zm560 100q17 0 28.5-11.5T760-500q0-17-11.5-28.5T720-540q-17 0-28.5 11.5T680-500q0 17 11.5 28.5T720-460Zm-80 260v-160H320v160h320Zm80 80H240v-160H80v-240q0-51 35-85.5t85-34.5h560q51 0 85.5 34.5T880-520v240H720v160Zm80-240v-160q0-17-11.5-28.5T760-560H200q-17 0-28.5 11.5T160-520v160h80v-80h480v80h80Z",
     play_arrow: "M320-200v-560l440 280-440 280Z",
+    download: "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
     photo_camera: "M160-160q-33 0-56.5-23.5T80-240v-400q0-33 23.5-56.5T160-720h126l74-80h240l74 80h126q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H648l-74-80H386l-74 80H160v400Zm320-100q75 0 127.5-52.5T660-520q0-75-52.5-127.5T480-700q-75 0-127.5 52.5T300-520q0 75 52.5 127.5T480-340Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z",
     photo_library: "M352.31-389.31h367.15L603.23-545.69l-103 132.31L433-496.15l-80.69 106.84Zm-73.85 158.54q-23.53 0-40.61-17.08t-17.08-40.61v-513.85q0-23.53 17.08-40.61T278.46-860h513.85q23.52 0 40.61 17.08Q850-825.84 850-802.31v513.85q0 23.53-17.08 40.61-17.09 17.08-40.61 17.08H278.46Zm0-45.39h513.85q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46v-513.85q0-4.61-3.84-8.46-3.85-3.84-8.46-3.84H278.46q-4.61 0-8.46 3.84-3.85 3.85-3.85 8.46v513.85q0 4.61 3.85 8.46 3.85 3.84 8.46 3.84ZM167.69-120q-23.52 0-40.61-17.08Q110-154.17 110-177.7v-559.22h45.39v559.22q0 4.62 3.84 8.47 3.85 3.84 8.46 3.84h559.23V-120H167.69Zm98.46-694.61v538.45-538.45Z",
     tune: "M440.46-130v-209.23h45.39V-257H830v45.38H485.85V-130h-45.39ZM130-211.62V-257h225.08v45.38H130Zm179.69-164.07v-81.62H130v-45.38h179.69v-82.85h45.39v209.85h-45.39Zm130.77-81.62v-45.38H830v45.38H440.46Zm164.46-163.84V-830h45.39v81.62H830V-703H650.31v81.85h-45.39ZM130-703v-45.38h389.54V-703H130Z",
@@ -29,14 +30,14 @@
 
   /* ---------- settings ---------- */
   const DEF = {
-    stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
+    exFmt: "png", stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
     demo: false, demoSec: 3, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, wob: true, wobAmt: 1.2, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: true,
   };
-  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec"];
+  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt"];
   const S = { ...DEF };
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
@@ -178,6 +179,18 @@
       { card: "Your images", open: true, items: [
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsAdd">Add images</button><button type="button" class="cp-btn" id="fsFolder">Add folder</button><button type="button" class="cp-btn" id="fsClear">Clear all</button></div><div class="fs-thumbs" id="fsList"></div><p class="cp-note" id="fsCount"></p>` },
         { t: "note", text: "Drop images or a folder anywhere on the page. They stay in this browser; nothing is uploaded. With none added, Spot's demo images are shown instead." },
+      ] },
+    ] },
+    { tab: "export", label: "Export", icon: "download", group: true, cards: [
+      { card: "Save a still", open: true, items: [
+        SEL("exFmt", "File", [["png", "PNG"], ["jpg", "JPG (smaller)"]]),
+        { t: "note", text: "Instagram" },
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="1080x1350" data-n="instagram-4x5">Post 4:5 · 1080×1350</button><button type="button" class="cp-btn" data-ex="1080x1080" data-n="instagram-square">Square · 1080×1080</button><button type="button" class="cp-btn" data-ex="1080x1920" data-n="instagram-story">Story or Reel 9:16 · 1080×1920</button></div>` },
+        { t: "note", text: "16:9" },
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="1920x1080" data-n="16x9-hd">HD · 1920×1080</button><button type="button" class="cp-btn" data-ex="3840x2160" data-n="16x9-4k">4K · 3840×2160</button></div>` },
+        { t: "note", text: "This screen" },
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" data-ex="cur" data-n="screen">Current screen size</button></div>` },
+        { t: "note", text: "Saves the picture as it is on screen now, redrawn at the chosen size. Pause first (Space) to keep a frame you like." },
       ] },
     ] },
     { tab: "show", label: "Show", icon: "slideshow", group: true, cards: [

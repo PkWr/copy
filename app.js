@@ -260,6 +260,11 @@ dLink("fsDemoLink","demo","Copy demo link");dLink("fsBuildLink","build","Copy bu
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
 $("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({copy:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
+function exportStill(sz,name){if(!ready)return;let w=W,h=H;if(sz!=="cur")[w,h]=sz.split("x").map(Number);
+ const o=[W,H,SEAMS];let c;W=w;H=h;if(sz!=="cur")SEAMS=1;cv.width=w;cv.height=h;
+ try{const s=Math.floor(T/tmg().cyc);resetTo(Math.max(0,s));popTo(1);c=mk(w,h);c.getContext("2d").drawImage(cv,0,0)}finally{[W,H,SEAMS]=o;setStage()}
+ const jpg=S.exFmt==="jpg";c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=`copy-${name}-${w}x${h}.${jpg?"jpg":"png"}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},jpg?"image/jpeg":"image/png",.92)}
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>exportStill(b.dataset.ex,b.dataset.n));
 let rst=0;$("fsReset").onclick=()=>{const b=$("fsReset");if(!rst){b.textContent="Sure?";rst=setTimeout(()=>{rst=0;b.textContent="Reset"},4000);return}clearTimeout(rst);rst=0;b.textContent="Reset";if(S.demo)demoSet(false);for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];curLook="";FS.save();panel.sync();changed();updateBar();renderLooks()};
 $("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};
 $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchange=e=>{addFiles(e.target.files);e.target.value=""};
