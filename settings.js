@@ -31,7 +31,7 @@
   const DEF = {
     stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
     demo: false, demoSec: 3, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
-    dir: "h", strips: 26, randN: true, vari: 100, keep: 35,
+    dir: "h", strips: 26, wob: true, wobAmt: 1.2, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: true,
@@ -64,6 +64,7 @@
     ms: (v) => Math.round(v) + "ms",
     s: (v) => v + "s",
     pct: (v) => v + "%",
+    deg: (v) => "± " + (+v).toFixed(1) + "°",
     gen: (v) => (v ? v + (v === 1 ? " copy" : " copies") : "off"),
     off: (v) => (v ? v + "%" : "off"),
     pm: (v) => (v ? "± " + v + "%" : "off"),
@@ -85,6 +86,8 @@
         W("randN", "Random strip count each step"),
         R("vari", "Width variation", 0, 100, 5, "pct"),
         R("keep", "Strips changed per step", 5, 100, 5, "pct"),
+        W("wob", "Hand-cut angles"),
+        R("wobAmt", "Angle range", 0.2, 4, 0.1, "deg"),
       ] },
       { card: "Igloo layout", open: true, when: "stage:igloo", items: [
         SEL("lay", "Images across the walls", [["walldiff", "A different image on each wall"], ["wallsame", "The same image on every wall"], ["single", "One image across all six walls"]]),

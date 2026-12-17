@@ -165,8 +165,18 @@ function pcMark(g,bw,bh,ox,oy){
  if(S.pcS>0){pcTiles();for(const k of["b","w"]){const pt=g.createPattern(SPK[k],"repeat");pt.setTransform(new DOMMatrix().translate((ox*7+(k==="w"?91:0))%256,(oy*5+(k==="w"?53:0))%256));g.globalAlpha=S.pcS/100*(k==="w"?.8:1);g.fillStyle=pt;g.fillRect(0,0,bw,bh)}g.globalAlpha=1}
  if(S.pcD>0){for(const t of pcStreaks()){if(t.x<ox-4||t.x>ox+bw)continue;g.fillStyle=(t.d?"rgba(0,0,0,":"rgba(255,255,255,")+(t.a*S.pcD/100).toFixed(3)+")";g.fillRect(t.x-ox,0,t.w,bh)}}
  if(S.pcL>0){const lg=g.createLinearGradient(-ox,0,-ox+W*.16,0);lg.addColorStop(0,`rgba(0,0,0,${(S.pcL/100*.85).toFixed(3)})`);lg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=lg;g.fillRect(0,0,bw,bh)}}
+/* hand-cut angles: each strip edge is tilted a little, the same way every repaint (own rng, so looks keep their layouts) */
+function wobCut(b,bw,bh){
+ if(!S.wob||S.wobAmt<=0||!b.im)return null;
+ let h=(S.seed|0)^Math.imul(b.p0+1,2654435761)^Math.imul(b.p1+7,40503)^(b.horiz?0x9e3779b9:0)^(b.wall*977);const nm=String(b.im.name||b.im.id||"");for(let i=0;i<nm.length;i++)h=Math.imul(h^nm.charCodeAt(i),16777619);
+ const R=rngS(h),A=Math.tan(S.wobAmt*Math.PI/180),a1=(R()+R()-1)*A,a2=a1+(R()-.5)*A*.6;
+ const th=b.horiz?bh:bw,span=b.horiz?W:H,mx=.3*th/(span/2),t1=Math.max(-mx,Math.min(mx,a1)),t2=Math.max(-mx,Math.min(mx,a2));
+ const m=Math.ceil(span/2*Math.max(Math.abs(t1),Math.abs(t2)))+2;
+ if(b.horiz){const f=(p,t,x)=>p+(x-W/2)*t;return{m,poly:[[0,f(b.p0,t1,0)],[W,f(b.p0,t1,W)],[W,f(b.p1,t2,W)],[0,f(b.p1,t2,0)]]}}
+ const f=(p,t,y)=>p+(y-H/2)*t;return{m,poly:[[f(b.p0,t1,0),0],[f(b.p1,t2,0),0],[f(b.p1,t2,H),H],[f(b.p0,t1,H),H]]}}
 function paintBand(b){
- const bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
+ let bw=b.horiz?W:b.p1-b.p0,bh=b.horiz?b.p1-b.p0:H,ox=b.horiz?0:b.p0,oy=b.horiz?b.p0:0;if(bw<1||bh<1||!b.im)return;
+ const cut=wobCut(b,bw,bh);if(cut){const m=cut.m;if(b.horiz){const y0=Math.max(0,oy-m),y1=Math.min(H,oy+bh+m);oy=y0;bh=y1-y0}else{const x0=Math.max(0,ox-m),x1=Math.min(W,ox+bw+m);ox=x0;bw=x1-x0}}
  const c=mk(bw,bh),g=c.getContext("2d");g.fillStyle=S.stock;g.fillRect(0,0,bw,bh);const DU=(1-.3*S.duoD/100).toFixed(3),DC=(1-.45*S.duoD/100).toFixed(3),DUF=` brightness(${DU}) contrast(${DC})`;
  const cm=S.cam&&b.cm?camOf(b,bw,bh):null,pc=S.pcp?pcOf():null,pad=Math.max(cm?cm.pad:0,pc?pc.pad:0);
  if(HASF)g.filter=FILT()+(b.col||pc||cm&&S.camMono?" grayscale(1)"+(b.col?DUF:""):"")+(cm?cm.f:"")+(pc?pc.f:"");
@@ -181,7 +191,8 @@ function paintBand(b){
   g.globalCompositeOperation="multiply";g.globalAlpha=S.aceD/100;g.drawImage(o,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
  if(b.col||b.sh)duoApply(c,g,b,bw,bh,DUF);
  if(b.neg){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.globalCompositeOperation="source-over"}
- cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy)}
+ if(cut){cx.save();cx.beginPath();cut.poly.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.clip()}
+ cx.drawImage(b.ht?htBand(c,bw,bh,ox,oy,Math.max(2,Math.min(W,H)*b.sz/1000),S.htBoost):c,ox,oy);if(cut)cx.restore()}
 /* ---------- timeline ---------- */
 let T=0,paused=false,cur=null,dirty=true,ready=false;
 const tmg=()=>DIR()==="off"?{H:0,Tm:1,cyc:Math.max(300,S.hold)}:{H:S.hold,Tm:S.build,cyc:S.hold+S.build};
@@ -271,8 +282,8 @@ function setAbout(on){if(!aboutEl){const w=document.createElement("div");w.id="a
  aboutEl.classList.toggle("is-on",on);aboutEl.querySelector(".start-drawer").classList.toggle("is-open",on)}
 /* keys */
 /* demo: each effect on its own, one at a time, then they start to combine, then loop. Settings are put back when it stops. */
-const DBASE={paste:true,dir:"h",strips:8,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
-const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20}]],
+const DBASE={paste:true,dir:"h",strips:8,wob:false,wobAmt:1.2,randN:false,vari:60,keep:35,ht:false,hp:0,hpSize:20,hv:0,duo:false,duoR:0,neg:0,duoSh:false,duoD:0,cam:false,pcp:false,aceP:0,stock:"#000000",fit:"cover",bright:1,contrast:1,sat:1,grey:true,shuffle:true,hold:900,build:1400};
+const DM=[["Paste-up",[{strips:3},{strips:8},{strips:20,wob:true,wobAmt:1.5}]],
 ["Screen",[{hp:15,hpSize:40,hv:100},{hp:35,hpSize:30,hv:100},{hp:70,hpSize:20,hv:100}]],
 ["Colour",[{stock:"#f4f2ee",duoR:20,duoSh:true},{stock:"#ffe100",duoR:45,duoSh:true,neg:10},{stock:"#d7261e",duoR:80,duoSh:true,neg:30}]],
 ["Acetate",[{aceP:20,aceD:40},{aceP:45,aceD:60},{aceP:80,aceD:85,aceTint:true}]],
