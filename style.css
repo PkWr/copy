@@ -1525,3 +1525,8 @@ html:not(.show-start) #startWord { display: none; }
 #demoCap .s{transition:opacity 1.2s}#demoCap .s.old{opacity:.35}
 #demoCap .w{opacity:0;transition:opacity .3s}#demoCap .w.on{opacity:1}
 #demoCap{display:none} /* caption hidden for now; delete this line to bring it back */
+
+/* Bottom bar speed slider */
+#tbSpeed { flex: 1.6; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px 4px; color: #fff; font: italic 300 13px/1.2 "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+#tbSpeed input { width: 100%; max-width: 220px; margin: 0; accent-color: #fff; cursor: pointer; touch-action: manipulation; }
+@media (max-width: 480px) { #tbSpeed span { font-size: 11px; } }

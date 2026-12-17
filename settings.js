@@ -30,14 +30,14 @@
 
   /* ---------- settings ---------- */
   const DEF = {
-    exFmt: "png", exPre: "4k", exOut: "still", exLen: 10, exGs: "0.25", exGl: 6, exFps: 10, stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
+    speed: 1, exFmt: "png", exPre: "4k", exOut: "still", exLen: 10, exGs: "0.25", exGl: 6, exFps: 10, stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
     demo: false, demoSec: 3, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, wob: true, wobAmt: 1.2, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: true,
   };
-  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt", "exPre", "exOut", "exLen", "exGs", "exGl", "exFps"];
+  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt", "exPre", "exOut", "exLen", "exGs", "exGl", "exFps", "speed"];
   const S = { ...DEF };
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
@@ -65,6 +65,7 @@
     ms: (v) => Math.round(v) + "ms",
     s: (v) => v + "s",
     pct: (v) => v + "%",
+    x: (v) => (+v).toFixed(2).replace(/\.?0+$/, "") + "×",
     deg: (v) => "± " + (+v).toFixed(1) + "°",
     gen: (v) => (v ? v + (v === 1 ? " copy" : " copies") : "off"),
     off: (v) => (v ? v + "%" : "off"),
@@ -169,6 +170,7 @@
     ] },
     { tab: "motion", label: "Motion", icon: "timer", cards: [
       { card: "Timing", open: true, items: [
+        R("speed", "Speed", 0.25, 4, 0.05, "x"),
         R("hold", "Hold", 50, 10000, 50, "ms"),
         R("build", "Build", 50, 10000, 50, "ms"),
         W("shuffle", "Shuffle image order"),

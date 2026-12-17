@@ -206,7 +206,7 @@ function resetTo(s){
 function popTo(lp){if(!cur||cur.single)return;const bs=cur.bands;while(cur.i<bs.length&&(lp>=1||bs[cur.i].at*.9<=lp))paintBand(bs[cur.i++])}
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(250,now-last);last=now;
- if(!ready)return;if(!paused)T+=dt;
+ if(!ready)return;if(!paused)T+=dt*(S.speed||1);
  const n=act().length,{H:h0,Tm,cyc}=tmg(),s=Math.floor(T/cyc);
  if(dirty||!cur||(n>1&&Math.abs(s-cur.k)>n)||(cur&&s<cur.k))resetTo(Math.max(0,s));
  else if(n>1)while(cur.k<s){popTo(2);const k=cur.k+1;cur={k,bands:stepBands(k,n),i:0}}
@@ -244,7 +244,7 @@ function renderLooks(){const el=$("fsLooks");if(!el)return;el.innerHTML="";const
   r.append(g,rp,rn,d);wrap.append(r)});
  el.append(wrap);
  if(!names.length){const p=document.createElement("p");p.className="cp-note";p.textContent="No saved looks yet.";el.append(p)}}
-panel=FS.buildPanel(root,{changed:k=>{if(k==="stage"||k==="preview")setStage();else if(k==="demo")demoSet(S.demo);else if(k==="demoSec"){if(S.demo)demoSet(true)}else if(k!=="hold"&&k!=="build")changed();updateBar()}});
+panel=FS.buildPanel(root,{changed:k=>{if(k==="stage"||k==="preview")setStage();else if(k==="demo")demoSet(S.demo);else if(k==="demoSec"){if(S.demo)demoSet(true)}else if(k==="speed"){if(S.demo&&dTimer)dArm()}else if(k!=="hold"&&k!=="build")changed();updateBar()}});
 const fs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
 const nextStep=d=>{const{cyc}=tmg();T=Math.max(0,(Math.floor(T/cyc)+d)*cyc)};
 const setPaused=p=>{paused=p;$("cpPause").innerHTML=iconSvg(p?"play_arrow":"pause",20);updateBar()};
@@ -297,9 +297,12 @@ $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchang
 const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
 function buildBar(){if(!BAR_UI||bar)return;bar=document.createElement("div");bar.id="touchBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Display controls");
  const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.title=label;b.setAttribute("aria-label",label);b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
- mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbDemo","Demo","play_arrow",()=>demoSet(!S.demo));mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
+ mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbDemo","Demo","play_arrow",()=>demoSet(!S.demo));
+ {const w=document.createElement("div");w.id="tbSpeed";w.innerHTML=`<label for="tbSpeedR"><span id="tbSpeedV"></span></label><input type="range" id="tbSpeedR" min="0.25" max="4" step="0.05" aria-label="Speed">`;const r=w.querySelector("input");
+  r.addEventListener("input",()=>{S.speed=+r.value;if(S.demo&&dTimer)dArm();FS.save();panel.sync();updateBar();showBar()});["pointerdown","click"].forEach(t=>w.addEventListener(t,e=>{e.stopPropagation();showBar()}));bar.append(w)}
+ mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
  document.body.append(bar);updateBar();showBar()}
-function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const m=$("tbDemo");if(m)m.setAttribute("aria-pressed",String(!!S.demo))}
+function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const sp=$("tbSpeedR");if(sp){sp.value=S.speed||1;$("tbSpeedV").textContent="Speed "+(+(S.speed||1)).toFixed(2).replace(/\.?0+$/,"")+"×"}const m=$("tbDemo");if(m)m.setAttribute("aria-pressed",String(!!S.demo))}
 function showBar(){if(!bar)return;bar.style.opacity="1";bar.style.pointerEvents="auto";clearTimeout(barT);barT=setTimeout(()=>{if(root.classList.contains("hidden")){bar.style.opacity="0";bar.style.pointerEvents="none"}},3000)}
 addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */
@@ -339,8 +342,9 @@ let capT=[];
 function demoCap(st,first){capT.forEach(clearTimeout);capT=[];let c=$("demoCap");if(!st){if(c)c.remove();return}if(!c){c=document.createElement("p");c.id="demoCap";document.body.append(c)}if(first)c.innerHTML="";[...c.children].forEach(x=>x.classList.add("old"));while(c.children.length>=4)c.firstChild.remove();const sn=document.createElement("span");sn.className="s";c.append(sn);
  st[2].split(" ").forEach((t,k)=>{const w=document.createElement("span");w.className="w";w.textContent=t+" ";sn.append(w);capT.push(setTimeout(()=>w.classList.add("on"),60+k*80))})}
 function demoEnd(){clearInterval(dTimer);dTimer=0;dSnap=null;S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
+const dArm=()=>{clearInterval(dTimer);dTimer=setInterval(()=>{dStep++;if(dStep>=DSTEPS.length)demoEnd();else demoApply()},Math.max(1,S.demoSec)/(S.speed||1)*1000)};
 function demoSet(on){clearInterval(dTimer);dTimer=0;
- if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=dBeg=dFirst;dFirst=0;demoApply();dTimer=setInterval(()=>{dStep++;if(dStep>=DSTEPS.length)demoEnd();else demoApply()},Math.max(1,S.demoSec)*1000)}
+ if(on){if(!dSnap)dSnap=JSON.stringify(S);S.demo=true;dStep=dBeg=dFirst;dFirst=0;demoApply();dArm()}
  else if(dSnap){const o=JSON.parse(dSnap);dSnap=null;Object.assign(S,o);S.demo=false;FS.demoLabel="";demoCap(null);FS.save();changed();panel.sync();updateBar()}
  else S.demo=false}
 if(S.demo)demoSet(true);
