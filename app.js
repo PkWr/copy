@@ -298,11 +298,13 @@ const BAR_UI=!BAR_OFF&&S.stage!=="igloo";let barT=null,bar=null;
 function buildBar(){if(!BAR_UI||bar)return;bar=document.createElement("div");bar.id="touchBar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Display controls");
  const mk=(id,label,icon,f)=>{const b=document.createElement("button");b.type="button";b.id=id;b.title=label;b.setAttribute("aria-label",label);b.innerHTML=`${iconSvg(icon,22)}<span>${label}</span>`;b.addEventListener("click",e=>{e.stopPropagation();f();showBar()});bar.append(b)};
  mk("tbImages","Images","photo_library",()=>showControls(true,"source"));mk("tbDemo","Demo","play_arrow",()=>demoSet(!S.demo));
- {const w=document.createElement("div");w.id="tbSpeed";w.innerHTML=`<label for="tbSpeedR"><span id="tbSpeedV"></span></label><input type="range" id="tbSpeedR" min="0.25" max="4" step="0.05" aria-label="Speed">`;const r=w.querySelector("input");
-  r.addEventListener("input",()=>{S.speed=+r.value;if(S.demo&&dTimer)dArm();FS.save();panel.sync();updateBar();showBar()});["pointerdown","click"].forEach(t=>w.addEventListener(t,e=>{e.stopPropagation();showBar()}));bar.append(w)}
+ {const w=document.createElement("div");w.id="tbSpeed";const ST=[.25,.5,.75,1,1.5,2,3,4];
+  const bt=(id,label,icon,dir)=>{const b=document.createElement("button");b.type="button";b.id=id;b.title=label;b.setAttribute("aria-label",label);b.innerHTML=iconSvg(icon,22);
+   b.addEventListener("click",e=>{e.stopPropagation();const v=S.speed||1,n=dir>0?ST.find(x=>x>v+.001):[...ST].reverse().find(x=>x<v-.001);if(n!=null){S.speed=n;if(S.demo&&dTimer)dArm();FS.save();panel.sync();updateBar()}showBar()});return b};
+  const v=document.createElement("span");v.id="tbSpeedV";w.append(bt("tbSlow","Slower","fast_rewind",-1),v,bt("tbFast","Faster","fast_forward",1));bar.append(w)}
  mk("tbControls","Controls","tune",()=>showControls());mk("tbAbout","About","spot",()=>setAbout(true));
  document.body.append(bar);updateBar();showBar()}
-function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const sp=$("tbSpeedR");if(sp){sp.value=S.speed||1;$("tbSpeedV").textContent="Speed "+(+(S.speed||1)).toFixed(2).replace(/\.?0+$/,"")+"×"}const m=$("tbDemo");if(m)m.setAttribute("aria-pressed",String(!!S.demo))}
+function updateBar(){document.body.classList.toggle("panel-open",!root.classList.contains("hidden"));if(!bar)return;const c=$("tbControls");if(c)c.setAttribute("aria-pressed",String(!root.classList.contains("hidden")));const sv=$("tbSpeedV");if(sv)sv.textContent=(+(S.speed||1)).toFixed(2).replace(/\.?0+$/,"")+"×";const m=$("tbDemo");if(m)m.setAttribute("aria-pressed",String(!!S.demo))}
 function showBar(){if(!bar)return;bar.style.opacity="1";bar.style.pointerEvents="auto";clearTimeout(barT);barT=setTimeout(()=>{if(root.classList.contains("hidden")){bar.style.opacity="0";bar.style.pointerEvents="none"}},3000)}
 addEventListener("mousemove",showBar);addEventListener("pointerdown",showBar);
 /* About inside the app: the start screen's drawer */
