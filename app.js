@@ -260,12 +260,36 @@ dLink("fsDemoLink","demo","Copy demo link");dLink("fsBuildLink","build","Copy bu
 $("fsSave").onclick=()=>{const n=$("fsName"),nm=n.value.trim();if(!nm)return n.focus();const L=looks();L[nm]=FS.lookOf();setLooks(L);curLook=nm;n.value="";renderLooks()};
 $("fsExport").onclick=()=>{const bl=new Blob([JSON.stringify({copy:1,looks:looks()},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="copy-looks.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("fsImport").onclick=()=>$("fj").click();
+const saveBlob=(bl,fn)=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+let exBusy=0,exStop=0,exBtn=null,exWas="";
+window.gifMsg=t=>{if(exBtn)exBtn.textContent=t};
+const exSize=()=>{const p=EXP[S.exPre]||EXP["4k"];return p[0]?[p[0],p[1],p[2]]:[W,H,p[2]]};
+function exEnter(w,h){W=w;H=h;SEAMS=1;cv.width=w;cv.height=h;document.body.style.setProperty("--stage-aspect",w/h);changed()}
+async function exRecord(btn,w,h,secs,onTick){
+ if(!ready)return;if(exBusy){exStop=1;return}
+ exBusy=1;exStop=0;exBtn=btn;exWas=btn.textContent;exEnter(w,h);
+ try{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const s=performance.now();
+  await onTick(s,secs*1000)}
+ finally{exBusy=0;exBtn=null;setStage();btn.textContent=exWas}}
+function exVideo(btn){const[w,h,name]=exSize();return exRecord(btn,w,h,S.exLen,async(s,T)=>{
+ const L=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"],mt=L.find(q=>window.MediaRecorder&&MediaRecorder.isTypeSupported(q));
+ if(!mt){btn.textContent="Video isn't supported in this browser";await new Promise(r=>setTimeout(r,2500));return}
+ const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:Math.min(40e6,w*h*6)}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);rec.start();
+ await new Promise(r=>{const f=n=>{const e=n-s;btn.textContent=`Recording ${(e/1000).toFixed(0)} / ${T/1000} s · click to stop`;e<T&&!exStop?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+ rec.stop();await done;const ext=mt.includes("mp4")?"mp4":"webm";saveBlob(new Blob(ch,{type:mt}),`copy-${name}-${w}x${h}.${ext}`)})}
+function exGif(btn){const[w0,h0,name]=exSize(),k=+S.exGs||.25,w=Math.max(2,Math.round(w0*k/2)*2),h=Math.max(2,Math.round(h0*k/2)*2),fps=S.exFps,iv=1000/fps;
+ let fr=[];return exRecord(btn,w,h,S.exGl,async(s,T)=>{
+  const g=document.createElement("canvas").getContext("2d");g.canvas.width=w;g.canvas.height=h;let lastT=performance.now();
+  await new Promise(r=>{const f=()=>{const n=performance.now(),e=n-s;g.drawImage(cv,0,0);fr.push({d:g.getImageData(0,0,w,h).data,ms:Math.max(20,n-lastT)});lastT=n;btn.textContent=`Recording ${(e/1000).toFixed(0)} / ${T/1000} s · click to stop`;e<T&&!exStop?setTimeout(f,iv):r()};f()})
+ }).then(async()=>{if(fr.length<2){return}exBusy=1;exBtn=btn;try{const bl=await gif(fr,w,h);saveBlob(bl,`copy-${name}-${w}x${h}.gif`)}finally{exBusy=0;exBtn=null;fr=[];btn.textContent=exWas}})}
 function exportStill(sz,name){if(!ready)return;let w=W,h=H;if(sz!=="cur")[w,h]=sz.split("x").map(Number);
  const o=[W,H,SEAMS];let c;W=w;H=h;if(sz!=="cur")SEAMS=1;cv.width=w;cv.height=h;
  try{const s=Math.floor(T/tmg().cyc);resetTo(Math.max(0,s));popTo(1);c=mk(w,h);c.getContext("2d").drawImage(cv,0,0)}finally{[W,H,SEAMS]=o;setStage()}
- const jpg=S.exFmt==="jpg";c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=`copy-${name}-${w}x${h}.${jpg?"jpg":"png"}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},jpg?"image/jpeg":"image/png",.92)}
+ const jpg=S.exFmt==="jpg";c.toBlob(bl=>saveBlob(bl,`copy-${name}-${w}x${h}.${jpg?"jpg":"png"}`),jpg?"image/jpeg":"image/png",.92)}
 const EXP={"4k":[2160,3840,"4k-display"],insta:[1080,1350,"post"],story:[1080,1920,"story"],square:[1080,1080,"square"],hd:[1920,1080,"hd-16x9"],screen:[0,0,"screen"]};
 $("fsExp").onclick=()=>{const p=EXP[S.exPre]||EXP["4k"];exportStill(p[0]?p[0]+"x"+p[1]:"cur",p[2])};
+$("fsExpV").onclick=e=>exVideo(e.currentTarget);$("fsExpG").onclick=e=>exGif(e.currentTarget);
 let rst=0;$("fsReset").onclick=()=>{const b=$("fsReset");if(!rst){b.textContent="Sure?";rst=setTimeout(()=>{rst=0;b.textContent="Reset"},4000);return}clearTimeout(rst);rst=0;b.textContent="Reset";if(S.demo)demoSet(false);for(const k in DEF)if(!DISPLAY.includes(k))S[k]=DEF[k];curLook="";FS.save();panel.sync();changed();updateBar();renderLooks()};
 $("fj").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),L=looks();Object.assign(L,o.looks||{});setLooks(L);renderLooks()}catch(x){alert("Not a Copy looks file")}e.target.value=""};
 $("fi").onchange=e=>{addFiles(e.target.files);e.target.value=""};$("fd").onchange=e=>{addFiles(e.target.files);e.target.value=""};

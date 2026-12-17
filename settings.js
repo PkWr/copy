@@ -30,14 +30,14 @@
 
   /* ---------- settings ---------- */
   const DEF = {
-    exFmt: "png", exPre: "4k", stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
+    exFmt: "png", exPre: "4k", exOut: "still", exLen: 10, exGs: "0.25", exGl: 6, exFps: 10, stage: "window", cw: 3840, ch: 2160, preview: false, lay: "walldiff",
     demo: false, demoSec: 3, paste: true, cam: false, camMono: true, camBlur: 50, camFocus: 40, camCon: 60, camBulb: 50, camGrain: 30, stock: "#000000", aceP: 0, aceD: 60, aceTint: false, pcp: false, pcT: 50, pcS: 40, pcD: 30, pcL: 30, pcG: 1, hold: 50, build: 50, shuffle: true, seed: 1,
     dir: "h", strips: 26, wob: true, wobAmt: 1.2, randN: true, vari: 100, keep: 35,
     ht: false, htSize: 10, htBoost: 1.6, hp: 30, hpSize: 40, hv: 100,
     duo: true, duoR: 0, neg: 0, duoSh: false, duoD: 0,
     fit: "cover", bright: 1, contrast: 1, sat: 1, grey: true,
   };
-  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt", "exPre"];
+  const DISPLAY = ["stage", "cw", "ch", "preview", "demo", "demoSec", "exFmt", "exPre", "exOut", "exLen", "exGs", "exGl", "exFps"];
   const S = { ...DEF };
   try { Object.assign(S, JSON.parse(localStorage.getItem("copy_s") || "{}")); } catch (e) {}
   S.demo = false;
@@ -182,11 +182,27 @@
       ] },
     ] },
     { tab: "export", label: "Export", icon: "download", group: true, cards: [
-      { card: "Save a still", open: true, items: [
+      { card: "Export", open: true, items: [
+        SEL("exOut", "Output", [["still", "Still image (PNG or JPG)"], ["video", "Video (MP4)"], ["gif", "GIF"]]),
         SEL("exPre", "Format", [["4k", "4K portrait display · 2160×3840"], ["insta", "Instagram post · 1080×1350 (4:5)"], ["story", "Instagram story / reel · 1080×1920"], ["square", "Instagram square · 1080×1080"], ["hd", "HD landscape 16:9 · 1920×1080"], ["screen", "This screen · current size"]]),
+        { t: "note", text: "The sizes match the Post Flat tool." },
+      ] },
+      { card: "Still image", open: true, when: "exOut:still", items: [
         SEL("exFmt", "File", [["png", "PNG"], ["jpg", "JPG (smaller)"]]),
         { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsExp">Save still</button></div>` },
-        { t: "note", text: "Saves the picture as it is on screen now, redrawn at the chosen size. The sizes match the Post Flat tool. Pause first (Space) to keep a frame you like." },
+        { t: "note", text: "Saves the picture as it is on screen now, redrawn at the chosen size. Pause first (Space) to keep a frame you like." },
+      ] },
+      { card: "Video", open: true, when: "exOut:video", items: [
+        R("exLen", "Clip length (s)", 2, 120, 1, "s"),
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsExpV">Record video</button></div>` },
+        { t: "note", text: "Records what is playing, in real time, at the chosen size. Start the demo first (D) to capture it. Click the button again to stop early. Saves an MP4 where the browser can, otherwise a WebM." },
+      ] },
+      { card: "GIF", open: true, when: "exOut:gif", items: [
+        SEL("exGs", "GIF size", [["0.25", "25%"], ["0.5", "50%"]]),
+        R("exGl", "Clip length (s)", 2, 30, 1, "s"),
+        R("exFps", "GIF frame rate", 4, 25, 1),
+        { t: "html", html: `<div class="cp-btns"><button type="button" class="cp-btn" id="fsExpG">Record GIF</button></div>` },
+        { t: "note", text: "Records in real time, then builds the file. GIFs are large with grainy images; use video for the display and for Instagram." },
       ] },
     ] },
     { tab: "show", label: "Show", icon: "slideshow", group: true, cards: [
